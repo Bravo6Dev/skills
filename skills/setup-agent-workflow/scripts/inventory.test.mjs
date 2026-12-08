@@ -177,24 +177,30 @@ test("enabled Claude Code plugins count, disabled ones don't", (t) => {
   assert.deepEqual(kit.components.find((c) => c.name === "dotnet-claude-kit").installedFor, []);
 });
 
-test("a bare pr install is an agent-invocable Matt Pocock component", (t) => {
+test("bare Matt Pocock installs report component availability and invocation policy", (t) => {
   const home = tempDir(t, "home");
   const repo = tempDir(t, "repo");
   skill(path.join(home, ".agents", "skills"), "pr");
+  skill(path.join(home, ".agents", "skills"), "retro", { userOnly: true });
+  skill(path.join(home, ".agents", "skills"), "writing-for-agents");
 
   const report = inventory(["--cwd", repo, "--home", home, "--path", ""]);
   const matt = report.dependencies.find((d) => d.id === "matt-pocock-skills");
 
-  assert.deepEqual(report.skills.pr.agents, ["codex"]);
-  assert.equal(report.skills.pr.userOnly, false);
-  assert.deepEqual(matt.components.find((c) => c.name === "pr").installedFor, ["codex"]);
+  for (const [name, userOnly] of [["pr", false], ["retro", true], ["writing-for-agents", false]]) {
+    assert.deepEqual(report.skills[name].agents, ["codex"], name);
+    assert.equal(report.skills[name].userOnly, userOnly, name);
+    assert.deepEqual(matt.components.find((c) => c.name === name)?.installedFor, ["codex"], name);
+  }
 });
 
-test("a plugin-prefixed pr install is an agent-invocable Matt Pocock component", (t) => {
+test("plugin-prefixed Matt Pocock installs report component availability and invocation policy", (t) => {
   const home = tempDir(t, "home");
   const repo = tempDir(t, "repo");
   const pluginDir = tempDir(t, "plugin");
   skill(path.join(pluginDir, "skills"), "pr");
+  skill(path.join(pluginDir, "skills"), "retro", { userOnly: true });
+  skill(path.join(pluginDir, "skills"), "writing-for-agents");
   write(path.join(home, ".claude", "plugins", "installed_plugins.json"), JSON.stringify({
     version: 2,
     plugins: {
@@ -205,10 +211,13 @@ test("a plugin-prefixed pr install is an agent-invocable Matt Pocock component",
   const report = inventory(["--cwd", repo, "--home", home, "--path", ""]);
   const matt = report.dependencies.find((d) => d.id === "matt-pocock-skills");
 
-  assert.deepEqual(report.skills["mattpocock-skills:pr"].agents, ["claude-code"]);
-  assert.equal(report.skills["mattpocock-skills:pr"].userOnly, false);
-  assert.equal(report.skills.pr, undefined);
-  assert.deepEqual(matt.components.find((c) => c.name === "pr").installedFor, ["claude-code"]);
+  for (const [name, userOnly] of [["pr", false], ["retro", true], ["writing-for-agents", false]]) {
+    const installed = report.skills[`mattpocock-skills:${name}`];
+    assert.deepEqual(installed.agents, ["claude-code"], name);
+    assert.equal(installed.userOnly, userOnly, name);
+    assert.equal(report.skills[name], undefined, name);
+    assert.deepEqual(matt.components.find((c) => c.name === name)?.installedFor, ["claude-code"], name);
+  }
 });
 
 test("tools are probed for a version, never assumed authenticated", (t) => {

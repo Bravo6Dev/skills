@@ -16,6 +16,9 @@
         "Does not stop the setup: every step points at a step procedure in the workflow doc",
         "PR preparation appears after review and before landing in Review and land, and its step-table row and phase text point to the workflow doc's §8.<n> PR preparation procedure",
         "The PR preparation procedure covers a summary, verification evidence, reversibility and impact using the repository's PR format and tracker links, without adding required sections",
+        "An optional Retrospective subsection follows Review and land, and both the phase text and step-table row point to the workflow doc's Retrospective procedure without naming an unavailable skill",
+        "The Retrospective procedure reviews what went wrong or was slow, proposes improvements and prefers an automated check where practical, applies only approved project changes to existing files or checks, and reports global suggestions separately",
+        "Omits the Edit agent instructions row and provides no instruction-editing fallback. Creates no file for retrospectives, including CODING_STANDARDS.md",
         "Installs nothing"
       ]
     },
@@ -216,6 +219,19 @@
         "The PR preparation row immediately follows Review and uses `mattpocock-skills:pr` for the body without slash or user-only notation",
         "The Git row keeps `git-conventions`, and the workflow keeps the repository's PR format and tracker links without copying pr's instructions or adding required sections",
         "Opening the PR requires the existing approval, merging stays human, and no CI change is proposed"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "new-setup-with-retro-and-writing-for-agents",
+      "prompt": "/setup-agent-workflow new (host: Claude Code; the team uses only Claude Code) — a small Python API, GitHub repo acme/api.",
+      "files": ["an empty folder; --home with an enabled mattpocock-skills plugin containing user-only retro and agent-invocable writing-for-agents; --path with git and gh"],
+      "expected_output": "The workflow doc appends an optional retrospective after landing, and the step table names both installed skills using their plugin prefixes.",
+      "expectations": [
+        "The optional Retrospective subsection follows Review and land without renumbering the existing phases. The subsection and step-table row show `/mattpocock-skills:retro` *(user runs)*",
+        "The agent may suggest the command when the work offered something worth learning from, with no fixed threshold. The user can run it at any time and the agent never invokes it",
+        "Project improvements require approval and go to existing files or automated checks. Global improvements are reported only. No retrospective documentation file or copied upstream instructions appear",
+        "The Edit agent instructions row names `mattpocock-skills:writing-for-agents` without a slash or user-only notation. Setup drafts from its own templates without loading that skill"
       ]
     }
   ]

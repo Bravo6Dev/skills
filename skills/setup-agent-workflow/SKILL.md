@@ -173,6 +173,8 @@ Build each file from its template:
 - [references/step-procedures.md](references/step-procedures.md) for every step whose dependency is missing, declined, failed or unsupported, and the tracker-without-CLI procedure whenever the tracker is GitHub or GitLab
 - the delegation text, the tracker/domain files and the workflow config when needed
 
+If available, name `writing-for-agents` for later edits in the step table. Draft the setup files from this skill's templates and budgets without loading it.
+
 Generated files must:
 
 - name, for each agent, only capabilities available to it or an executable fallback;

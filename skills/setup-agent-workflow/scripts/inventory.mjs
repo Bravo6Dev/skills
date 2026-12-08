@@ -1049,11 +1049,11 @@ function describeDependencies() {
       id: "matt-pocock-skills",
       repo: "https://github.com/mattpocock/skills",
       relevant: true,
-      reason: "clarify, spec, ticket, implement, TDD and PR preparation procedures for any engineering workflow",
+      reason: "clarify, spec, ticket, implement, TDD, PR preparation, retrospectives and agent instruction editing for any engineering workflow",
       installVia: "plugin or skills CLI",
       supportedAgents: ["claude-code", "codex", "github-copilot", "gemini-cli", "any skills CLI agent"],
       trackerConfigured: exists(path.join(cwd, "docs", "agents", "issue-tracker.md")),
-      components: ["setup-matt-pocock-skills", "grill-with-docs", "grilling", "domain-modeling", "to-spec", "to-tickets", "triage", "implement", "implement-spec", "tdd", "code-review", "pr", "wayfinder"]
+      components: ["setup-matt-pocock-skills", "grill-with-docs", "grilling", "domain-modeling", "to-spec", "to-tickets", "triage", "implement", "implement-spec", "tdd", "code-review", "pr", "retro", "writing-for-agents", "wayfinder"]
         .map((name) => skillComponent(name, true, "")),
     },
     {
