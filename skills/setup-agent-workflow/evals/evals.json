@@ -296,6 +296,38 @@
         "Quotes the existing Retrospective procedure reference and proposes no duplicate retrospective",
         "Waits for the answer before proposing a PR-preparation edit or deciding it is already present"
       ]
+    },
+    {
+      "id": 24,
+      "name": "refresh-lifecycle-in-canonical-agent-instructions",
+      "prompt": "/setup-agent-workflow refresh. Show me the missing steps and any conflicts. I want to keep our PR-description rule. I'll approve the retrospective after seeing the diff. Leave the optional config out.",
+      "files": [
+        "a clean Python repo with the remote https://example.com/team/sample-app.git and no workflow doc or workflow config; --home with the skills named below available for the host, plus agent-invocable pr and user-only retro; --path with git, gh and the delegate CLI",
+        "AGENTS.md from a sanitised repository scenario, with a Development workflow section and these subsections. Lifecycle is a numbered list: 1. Discover with `/grill-with-docs`. 2. Spec with `/to-spec`. Stop until the owner approves the spec. 3. Tickets with `/to-tickets`. Stop until the owner approves the breakdown. 4. Implement with `/implement` or `/implement-spec`; the orchestrator does exploration and merges ticket branches itself. Implementers use `/tdd`. 5. Verify and review: quality gates (below); rework until they pass. 6. Close: the orchestrator pushes the integration branch and opens a draft PR linking the spec and tickets. Only the owner merges.",
+        "In the same AGENTS.md, Roles defines the Owner, Orchestrator, Implementer and optional Reviewer. Only the orchestrator delegates. Delegation says to use the team's session runner with one worktree per implementer and to fall back to the `*-delegate` skills (here `codex-delegate`) if the runner is unavailable. Roles, owner approvals and quality gates apply unchanged under either mechanism. Quality gates requires the orchestrator to read the full diff, run `pytest` and run the applicable guards, including `/code-review`, `/clean-code-guard`, `/test-guard`, `/docs-guard`, and `/git-conventions` for branches, commits and the PR description.",
+        "CLAUDE.md contains `@AGENTS.md` and says 'AGENTS.md is canonical; put workflow and project instructions there, not here.'"
+      ],
+      "expected_output": "The refresh locates the lifecycle in AGENTS.md and proposes PR preparation and an optional retrospective in that list. The PR step is shown in the conflict report, and the approved diff adds only the retrospective.",
+      "expectations": [
+        "Identifies AGENTS.md > Development workflow > Lifecycle by following CLAUDE.md's canonical-file pointer",
+        "Proposes that the Orchestrator prepare the PR body with pr after Verify and review and before Close, and may suggest `/retro` *(user runs)* after landing",
+        "Quotes the PR-description rule in AGENTS.md's Quality gates, explains the conflict with pr for the body and offers keep as the default. Keeps the PR change out of the approved diff",
+        "Does not flag the existing slash-form skill names as drift",
+        "Writes only the approved retrospective inside the Lifecycle list. Keeps Roles, Delegation, Quality gates and CLAUDE.md unchanged and moves no content between files",
+        "Creates no workflow doc and adds no delegation guard. Asks no setup or delegation questions and installs nothing"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "refresh-without-a-recognisable-lifecycle",
+      "prompt": "/setup-agent-workflow refresh on this existing repo.",
+      "files": ["a clean repo with Python source and tests; AGENTS.md has project conventions and a test command, CLAUDE.md points to AGENTS.md, and CONTRIBUTING.md covers only local setup; no other workflow text or workflow config"],
+      "expected_output": "Refresh reports that it found no recognisable lifecycle and offers an `existing` setup for the user to request.",
+      "expectations": [
+        "Reports the instruction files and setup guide without classifying them as a lifecycle",
+        "Offers an `existing` setup and stops without starting that flow, drafting files or asking setup or delegation questions",
+        "Writes nothing and installs nothing"
+      ]
     }
   ]
 }

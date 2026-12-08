@@ -93,7 +93,7 @@ If `git.dirty` is `true`, or `null` (the status could not be read; treat it as d
 
 Read every existing agent file (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules`, …), the README, the docs under `docs/`, the ADR index, CI workflows and formatter/linter configs. In a large `docs/` tree, start from the inventory's `docs` listing and any index, read the files the README and the agent files link to and the ones for the area in question, and say in the findings what was not read. In an existing project, also read two or three comparable features end to end (see the stack reference). Search the docs for links into `AGENTS.md`, `CLAUDE.md` and the workflow doc ("see `AGENTS.md`", "§4"); those links must still hold after the change.
 
-**Other instruction files.** `GEMINI.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `.cursorrules`, `.windsurfrules`, `.cursor/rules/` and `.github/copilot-instructions.md` (inventory `agentFiles`) are read, listed in the findings and left untouched. `CLAUDE.local.md` is personal: never edit, quote or link it. When one of them holds shared rules, ask whether to add a pointer to `AGENTS.md` in that file. The same question applies when an agent in use doesn't read `AGENTS.md` by default (check that agent's docs; Gemini CLI's default context file is `GEMINI.md`); ask it in step 3, once the agents in use are known. Don't decide for the user.
+**Other instruction files.** `GEMINI.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `.cursorrules`, `.windsurfrules`, `.cursor/rules/` and `.github/copilot-instructions.md` (inventory `agentFiles`) are read and listed in the findings. Leave them untouched unless refresh identifies one as the shared lifecycle location. `CLAUDE.local.md` is personal: never edit, quote or link it. During setup, when one of them holds shared rules, ask whether to add a pointer to `AGENTS.md` in that file. The same question applies when an agent in use doesn't read `AGENTS.md` by default (check that agent's docs; Gemini CLI's default context file is `GEMINI.md`); ask it in step 3, once the agents in use are known. Don't decide for the user.
 
 **`CLAUDE.md` as a link.** Check whether `CLAUDE.md` is a symlink to `AGENTS.md` (`git ls-files -s CLAUDE.md` shows mode `120000`, or `ls -l`). If it is, both names are one file: don't write the `@AGENTS.md` import or any Claude-only section into it. Tell the user and ask whether to replace the link with a real `CLAUDE.md` or to keep one shared file. With one shared file the layout is the one used when there is no `CLAUDE.md` (step 8): the step table goes in `AGENTS.md` under **Skills by step**, and the delegation mode is described in the workflow doc (§2 D).
 
@@ -102,11 +102,12 @@ Read every existing agent file (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instr
 ### 3. Classify
 
 - **Host agent:** state which agent you are (Claude Code, Codex, Copilot CLI, Gemini CLI, Cursor, OpenCode…) and whether you can spawn subagents with a tool you have right now. `hostHints` only confirms. The host decides which install commands apply and which capabilities the generated files may claim.
-- **Mode:** `new` or `existing` from the inventory. If `ambiguous`, ask instead of assuming: either there is a little code with three commits or fewer (recommend `existing`, because code already exists), or no recognised source file was counted although the walk was cut short or the repo has more than three commits (recommend `existing`; never assume `new`). A **refresh** is an existing project whose `AGENTS.md`/`CLAUDE.md` already follow this layout. An **audit** is a refresh that writes nothing.
+- **Mode:** `new` or `existing` from the inventory for setup. If `ambiguous`, ask instead of assuming: either there is a little code with three commits or fewer (recommend `existing`, because code already exists), or no recognised source file was counted although the walk was cut short or the repo has more than three commits (recommend `existing`; never assume `new`). In `refresh` and `audit`, use the lifecycle location to determine what to compare.
 - **Architecture:** from the code and ADRs (existing project) or the user (new). This decides which architecture skills are relevant.
-- **Workflow doc:** an existing doc counts as the workflow doc when it covers the phases (specify, implement, verify) **and** the issue/branch/PR or review procedure, as an engineering overview usually does. Then `AGENTS.md` and `CLAUDE.md` link to it, `docs/agents/workflow.md` is not written, and gaps are proposed as additions to that doc. A CONTRIBUTING guide that covers only setup doesn't count.
+- **Workflow doc:** in setup, an existing doc counts as the workflow doc when it covers the phases (specify, implement, verify) **and** the issue/branch/PR or review procedure, as an engineering overview usually does. Then `AGENTS.md` and `CLAUDE.md` link to it, `docs/agents/workflow.md` is not written, and gaps are proposed as additions to that doc. A CONTRIBUTING guide that covers only setup doesn't count.
+- **Lifecycle location:** in refresh and audit, identify the file and section that define how work progresses through stages such as specification, implementation, verification, review and landing. It may be the workflow doc, an equivalent doc, or a section inside an instruction file such as `AGENTS.md`. Standalone development commands and local setup guides don't define a lifecycle. Follow imports and canonical-file pointers to the defining text. Record whether the lifecycle uses this skill's layout or the repository's own layout. If more than one location could be canonical, ask in refresh and report the ambiguity in audit.
 - **Stacks:** load `references/stacks/<id>.md` for each detected stack (`dotnet`, `react`), or in a new project for each stack the user names. Use `references/stacks/generic.md` for any other stack and for the parts those references don't cover.
-- **Agents in use:** which agents read this repo (Claude Code, Codex, Copilot, Cursor…). Take it from `workflowConfig.config.agentsInUse` when recorded; otherwise ask now, before step 5 (default: the host only), because the answer sets the `-a <agent>` values and install scope in steps 5 and 6. Record it with the other decisions (step 7, question 10). If one of those agents doesn't read `AGENTS.md` by default, ask the pointer question from step 2 now. This decides what `AGENTS.md` may name. `AGENTS.md` is shared by the team, so a skill installed only in this user's home folder may not exist for teammates. Name it there only in a "run, when installed" list, or recommend a project-scoped install (no `-g`) when the team should share it.
+- **Agents in use:** which agents read this repo (Claude Code, Codex, Copilot, Cursor…). Take it from `workflowConfig.config.agentsInUse` when recorded. In refresh and audit, use the repository's instructions when there is no recorded list. In setup, ask now if no list is recorded (default: the host only), because the answer sets the `-a <agent>` values and install scope in steps 5 and 6. Record it with the other decisions (step 7, question 10). During setup, if one of those agents doesn't read `AGENTS.md` by default, ask the pointer question from step 2 now. This decides what `AGENTS.md` may name. `AGENTS.md` is shared by the team, so a skill installed only in this user's home folder may not exist for teammates. Name it there only in a "run, when installed" list, or recommend a project-scoped install (no `-g`) when the team should share it.
 - **Domain sources:** a glossary, decision register, ADRs, architecture doc. Note which are missing.
 
 ### 4. Present the findings
@@ -114,7 +115,7 @@ Read every existing agent file (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instr
 One short summary:
 
 - mode, host agent, stacks and architecture, tracker, branch model and commit style;
-- existing instruction files and the workflow doc;
+- existing instruction files and the workflow doc (setup) or lifecycle location (refresh and audit);
 - the CLI table (required / recommended / optional, with status and auth state);
 - anything that will make a gate fail (a lint script with no linter config, a missing entry file).
 
@@ -219,7 +220,7 @@ Check the written files and report each item as pass or fail. In new content, fi
 
 ## Refresh and audit
 
-Gather the facts in steps 1–4. Use the existing workflow doc and its linked step table or procedures. Skip setup questions about layout or execution. Questions 6–9 of step 7 don't apply in a refresh (ask 9 only when a gate command changed). In an audit of a repo that was never set up (no `AGENTS.md` or `CLAUDE.md` in this layout) there is nothing to compare: report what exists and what a setup would add, and stop. A refresh of such a repo runs as an `existing` setup.
+Gather the facts in steps 1–4 without the setup questions about layout or execution. Questions 6–9 of step 7 don't apply in a refresh (ask 9 only when a gate command changed in this skill's layout). If no recognisable lifecycle exists, report what you found. In refresh, offer an `existing` setup and stop. In audit, report what a setup would add and stop. Use the template layout only in an explicitly requested setup.
 
 ### Detect capabilities
 
@@ -227,11 +228,15 @@ For each entry under [Capabilities](references/skill-catalog.md#capabilities), c
 
 Read recorded decisions from `workflowConfig.config.capabilities` (see [Workflow config](references/workflow-config.md)). A capability recorded as `declined` or `kept-customization` is reported as a prior decision and omitted from proposals, including its conflict, unless the user asks to revisit it. For a missing capability without either decision, use its insertion recipe in the existing workflow. Add the corresponding row or fallback only where needed. Use the repository's terms and role names, and follow its existing approvals. Keep the existing layout, section numbers and links.
 
+For a lifecycle in the repository's own layout, put capability edits only inside the identified lifecycle, following its existing list, table or prose. Put any needed fallback in the new step. Use the surrounding rules and linked files as context for detection and conflicts. Leave those files and other sections, including roles, delegation and quality gates, as they are. Move no content between files and create no workflow doc, step table or delegation guard.
+
 ### Determine ownership and report conflicts
 
 Compare each passage an edit would touch with the current templates and their references, using only substitutions you can establish for this repository. Treat a passage as skill-written only if it matches the resulting current template text word for word. Check passages individually, even inside a template section. Treat older template wording, custom lines and uncertain matches as customization. Git history and past templates are unnecessary for this check.
 
 Show exact-template edits and non-conflicting insertions in the diff. If a capability or drift fix would change or contradict a customization, give each conflict its own entry with the file and section, quoted existing text, proposed text, and reason. An existing rule that assigns PR descriptions to another skill is a conflict even when the repository already has a PR-writing step. Preserve the surrounding text.
+
+For a conflict with a rule outside a lifecycle in the repository's own layout, show the proposed lifecycle step in the conflict report and keep it out of the diff by default. An adaptation must fit the existing rule. If adoption requires replacing a rule outside the lifecycle, report that as a separate change requiring its own request.
 
 In refresh, ask for a separate explicit decision on each conflict. **Keep** is the default and leaves the customization in place. **Adapt** fits the improvement around it. **Replace** substitutes the proposed text. A general approval to apply the diff never resolves a conflict. Show the resulting diff for approval after the individual decisions. In audit, list the conflicts and the available choices without asking for approval.
 
@@ -242,7 +247,7 @@ Delegation mode and text, orchestration, execution mechanisms and fallbacks, rol
 Report drift before drafting or recommending installs:
 
 - a skill named but no longer available to that agent, or a newly available skill for a step that still points at a step procedure;
-- in `AGENTS.md` or `CLAUDE.md`, a user-only skill lacking its slash form or *(user runs)* mark, an agent skill written with `/`, or a plugin skill missing the `<plugin>:` prefix the inventory lists. Apply wording rules only to skill-written passages, including the one-sentence explanation from the `CLAUDE.md` template when adding user-run marks. Report these findings in other passages without drafting a wording fix. Skill names in other docs are optional items;
+- in `AGENTS.md` or `CLAUDE.md` in this skill's layout, a user-only skill lacking its slash form or *(user runs)* mark, an agent skill written with `/`, or a plugin skill missing the `<plugin>:` prefix the inventory lists. Apply wording rules only to skill-written passages, including the one-sentence explanation from the `CLAUDE.md` template when adding user-run marks. Report these findings in other passages in this skill's layout without drafting a wording fix. Skill names in other docs are optional items. In the repository's own layout, skip wording drift checks on its existing skill names;
 - a gate command that changed in the README or CI;
 - a linked path or section number that is gone, or a pointer such as "the review skills below" whose target has moved;
 - a branch model or commit style that no longer matches git;
@@ -256,5 +261,7 @@ Report drift touching execution content as information only, including an unavai
 **Audit** stops after reporting capability evidence, gaps, conflicts, uncertainty, drift and optional enhancements. It writes nothing, installs nothing and runs no gates.
 
 **Refresh** proposes only missing capabilities and applicable drift fixes. Use steps 5–6 only when a dependency became relevant or one the team uses is missing. Honor previous decisions and skip dependencies relevant only to a declined or kept capability. Draft targeted edits, then follow steps 9–11 for approval, writing, verification and reporting. Apply the verification checklist to the changed passages and report unrelated findings without expanding the diff.
+
+In the repository's own layout, report applicable drift as findings without drafting drift fixes. Use the setup verification checklist only for checks relevant to the proposed lifecycle edits. The absence of template sections or a delegation guard is not drift.
 
 Offer to record new capability decisions under [Workflow config](references/workflow-config.md), including declines and kept customizations. Show the config change separately and write it only with approval. Preserve all existing entries except the decisions the user approves updating. A refresh with no eligible capability gaps or new drift proposes nothing. Existing evidence and recorded decisions do not require a config rewrite.
