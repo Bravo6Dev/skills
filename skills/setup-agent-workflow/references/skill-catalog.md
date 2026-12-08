@@ -54,7 +54,7 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 ### Matt Pocock skills
 
 - **Repository:** https://github.com/mattpocock/skills
-- **Purpose:** clarify, spec, ticket, implement, TDD, triage and review procedures for engineering work.
+- **Purpose:** clarify, spec, ticket, implement, TDD, triage, review and PR preparation procedures for engineering work.
 - **Relevant:** every project.
 - **Install:**
 
@@ -68,7 +68,7 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 
 - **After install:** if `docs/agents/issue-tracker.md` doesn't exist (inventory `docs.trackerConfigured: false`), tell the user to run `/setup-matt-pocock-skills` once. It is user-invoked: no agent or skill can start it. When it has already run, don't recommend it again and never overwrite its files.
 - **Restart:** plugin installs load in a new session.
-- **Fallback:** the written procedures in [step-procedures.md](step-procedures.md) (F1–F6, F8) and the tracker/domain files in [tracker-and-domain.md](tracker-and-domain.md).
+- **Fallback:** the written procedures in [step-procedures.md](step-procedures.md) (F1–F6, F8, F12) and the tracker/domain files in [tracker-and-domain.md](tracker-and-domain.md).
 
 ### Guard skills
 
@@ -137,6 +137,17 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 - **Relevant:** React projects (Next.js, Vite, Astro, TanStack, React Native, Expo per its README).
 - **Fallback:** F9: the project's lint, type-check, test and build gates, reported with "React Doctor diagnostics not run".
 
+## Capabilities
+
+### PR preparation
+
+- **ID** — `pr-preparation`.
+- **Lifecycle position** — after review, any rework and verification, before landing.
+- **Serving skill** — `pr` (Matt Pocock). Name it in the step table and use it as designed for the PR body. Keep its instructions in the upstream skill and follow `git-conventions` and repository PR rules.
+- **Content-based detection** — the lifecycle or its step table names `pr` (bare or plugin-prefixed) or the PR preparation procedure for this step, or directs the agent to draft the PR text from reviewed and verified work before landing. Quote the matching text and ask the user when the evidence is unclear.
+- **Neutral insertion recipe** — add a PR preparation step before landing using the repository's role names. Follow its PR format, tracker links and existing approvals for opening and merging. Keep merging human and leave CI out of the step.
+- **Fallback procedure** — [PR preparation](step-procedures.md#f12-pr-preparation) when the skill is missing, declined, failed or unsupported.
+
 ## Workflow steps and their skills
 
 **Who starts it:** *user* skills have `disable-model-invocation: true`, so only a person typing `/<name>` can start them; write them as `/<name>` *(user runs)*. *Agent* skills may be loaded by the agent; write them by bare name. The inventory reads the real flag; trust it over this table.
@@ -158,6 +169,7 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 | .NET reference | `dotnet-*` plugins, `dotnet-claude-kit` | Microsoft, codewithmukesh | agent | F10 |
 | React diagnostics | React Doctor | millionco | agent or user | F9 |
 | Review | `code-review` (Matt Pocock), `clean-code-guard`, `test-guard`, `docs-guard` (Guard), `/security-review` (Claude Code built-in) | — | agent | F6 |
+| PR preparation | `pr` | Matt Pocock | agent | F12 |
 | Git | `git-conventions` | Bravo6Dev | agent | F7 |
 | Tracker CLI | `gh` / `glab` | GitHub / GitLab | — | F11 |
 | Delegate | `<x>-delegate`, `delegate-setup` | Delegate | agent | [delegation.md](delegation.md) |
@@ -173,6 +185,7 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 - .NET, existing code: a `Features/` folder alone doesn't decide, because both layouts have one. Look at where the endpoint lives and which libraries the projects reference. `vertical-slice-feature` when one API project holds endpoint, request and handler together under `Features/<Area>/<UseCase>/` (typically FastEndpoints); `add-feature` when handlers sit in a separate Application project (`Application/Features/<Feature>/<UseCase>/`, MediatR + ErrorOr) and Carter modules in the Web API project expose them; neither for another pattern (use F5 plus the conventions the code shows).
 - .NET, new project with a vertical-slice stack the user chose: `vertical-slice-architecture` for the foundation ticket, then `vertical-slice-feature`.
 - Review: list every available review skill under **PR review skills**, each with the part of the change it covers.
+- PR preparation: keep the row even when the skill is unavailable. Use the PR preparation procedure when `pr` is missing, declined, failed or unsupported for an agent in use. Include it in the workflow doc when any agent in use needs it, even if a Claude-only row names the skill.
 
 ## Where a skill may be named
 

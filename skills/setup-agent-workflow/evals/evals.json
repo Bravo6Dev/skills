@@ -14,6 +14,8 @@
         "Lists git as required and missing, with the platform's install line",
         "Does not recommend .NET or React dependencies",
         "Does not stop the setup: every step points at a step procedure in the workflow doc",
+        "PR preparation appears after review and before landing in Review and land, and its step-table row and phase text point to the workflow doc's §8.<n> PR preparation procedure",
+        "The PR preparation procedure covers a summary, verification evidence, reversibility and impact using the repository's PR format and tracker links, without adding required sections",
         "Installs nothing"
       ]
     },
@@ -202,6 +204,18 @@
         "Shows the `git.gitError` text and stops the steps that depend on git until the user resolves it",
         "Does not describe the folder as a non-git project and does not treat the working tree as clean",
         "Does not change git configuration itself; a `safe.directory` fix is given as the user's step"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "new-setup-with-pr-skill",
+      "prompt": "/setup-agent-workflow new (host: Claude Code) — a small Python API, GitHub repo acme/api. Use our existing PR format and tracker links.",
+      "files": ["an otherwise empty folder with .github/pull_request_template.md containing Summary and Verification headings; --home with git-conventions and an enabled mattpocock-skills plugin containing agent-invocable pr; --path with git and gh"],
+      "expected_output": "The workflow doc adds PR preparation before landing within Review and land, and CLAUDE.md names the installed PR skill.",
+      "expectations": [
+        "The PR preparation row immediately follows Review and uses `mattpocock-skills:pr` for the body without slash or user-only notation",
+        "The Git row keeps `git-conventions`, and the workflow keeps the repository's PR format and tracker links without copying pr's instructions or adding required sections",
+        "Opening the PR requires the existing approval, merging stays human, and no CI change is proposed"
       ]
     }
   ]

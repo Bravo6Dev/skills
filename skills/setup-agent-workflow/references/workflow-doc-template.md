@@ -67,7 +67,7 @@ Delegation is defined per agent: <when Claude Code is in use: "Claude Code's pro
 
 ### E. Review and land
 
-Review each change as §4 describes. Land it as §3 describes: commit, push, open or update the pull request and merge only with explicit approval, then report what landed and what is still open.
+Review each change as §4 describes. After review, any rework and verification, prepare the pull request text in the repository's PR format with its tracker links. <For agents without a PR preparation skill: "See §8.<n> PR preparation."> Land it as §3 describes: commit, push, open or update the pull request and merge only with explicit approval, then report what landed and what is still open.
 
 ## 3. Issues, branches and pull requests
 
@@ -114,7 +114,7 @@ Update this guide when a workflow step or command changes; the business referenc
 
 ## 8. Step procedures
 
-<Only when at least one step has no installed skill, or the tracker is GitHub or GitLab (the tracker-without-CLI procedure is always included then). One subsection per procedure the user chose, from step-procedures.md (F1–F11), adapted to the project's tracker and names. The `F<n>` ids are the skill's own names for the procedures; they never appear in this document, which refers to them by `§8.<n>` and heading:>
+<Only when at least one step needs a fallback, or the tracker is GitHub or GitLab (the tracker-without-CLI procedure is always included then). One subsection per procedure used, from step-procedures.md (F1–F12), adapted to the project's tracker and names. The `F<n>` ids are the skill's own names for the procedures; they never appear in this document, which refers to them by `§8.<n>` and heading:>
 
 ### 8.1 <Step>
 
@@ -124,7 +124,7 @@ Update this guide when a workflow step or command changes; the business referenc
 ## Writing rules
 
 - Phase text is written for an agent with no skills. Skill names appear only in `CLAUDE.md`, or in `AGENTS.md` **Skills by step** when there is no `CLAUDE.md`.
-- Step procedures live only in §8, numbered `8.1`, `8.2`, … in the order of the phases they serve (setup, clarify, specify, split, implement, review), followed by the ones tied to no phase (git, large work, stack diagnostics, tracker). The numbers are this document's own and don't match the skill's `F<n>` ids. Phase text and `CLAUDE.md` rows point at `§8.<n>`. Leave out §8 only when every step has a skill and the tracker is neither GitHub nor GitLab.
+- Step procedures live only in §8, numbered `8.1`, `8.2`, … in the order of the phases they serve (setup, clarify, specify, split, implement, review), followed by the ones tied to no phase (git, large work, stack diagnostics, tracker). As an exception to phase ordering, append PR preparation when needed so existing procedures keep their numbers. The numbers are this document's own and don't match the skill's `F<n>` ids. Phase text and step table rows point at `§8.<n>`. Leave out §8 only when no step needs a fallback and the tracker is neither GitHub nor GitLab.
 - Gate commands go in exactly one place: the README when it records them, otherwise the gate table here. The other file links to it. The verification marks always live here, in §2 C: in the gate table's Status column, or, when the README holds the commands, in the status note after the pointer to it. The README is not edited to carry them.
 - Mark a command **verified** only if it was run in this session and passed (with the date), or it already carries a **verified <date>** mark from an earlier run (keep that date). A command that the README or CI only lists is **not run**: say where it is recorded, and don't present it as passing.
 - Adapt §6 to the project: drop the database line when there is no database, and keep the secrets, approval and remote lines always.
