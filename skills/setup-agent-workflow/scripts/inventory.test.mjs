@@ -327,18 +327,49 @@ test("a React project makes React Doctor and the React skills relevant", (t) => 
 test("previous decisions are read from the project workflow config", (t) => {
   const home = tempDir(t, "home");
   const repo = tempDir(t, "repo");
-  write(path.join(repo, "docs", "agents", "workflow-config.json"), JSON.stringify({
+  const config = {
     version: 1,
     dependencies: { "react-doctor": { decision: "declined", date: "2026-11-10" } },
-  }));
+  };
+  write(path.join(repo, "docs", "agents", "workflow-config.json"), JSON.stringify(config));
 
   const report = inventory(["--cwd", repo, "--home", home, "--path", ""]);
 
   assert.equal(report.workflowConfig.valid, true);
+  assert.deepEqual(report.workflowConfig.config, config);
+  assert.equal(report.workflowConfig.config.capabilities, undefined);
   assert.equal(report.dependencies.find((d) => d.id === "react-doctor").previousDecision.decision, "declined");
 
   write(path.join(repo, "docs", "agents", "workflow-config.json"), "{ not json");
   assert.equal(inventory(["--cwd", repo, "--home", home, "--path", ""]).workflowConfig.valid, false);
+});
+
+test("capability decisions pass through the project workflow config unchanged", (t) => {
+  const home = tempDir(t, "home");
+  const repo = tempDir(t, "repo");
+  const retrospectiveDecisions = [
+    { decision: "declined", date: "2026-11-11" },
+    { decision: "kept-customization", date: "2026-11-12" },
+  ];
+
+  for (const retrospective of retrospectiveDecisions) {
+    const config = {
+      version: 1,
+      delegation: { mode: "A", implementer: "codex-delegate" },
+      agentsInUse: ["claude-code"],
+      capabilities: {
+        "pr-preparation": { decision: "adopted", date: "2026-11-10" },
+        retrospective,
+      },
+    };
+    write(path.join(repo, "docs", "agents", "workflow-config.json"), JSON.stringify(config));
+
+    const report = inventory(["--cwd", repo, "--home", home, "--path", ""]);
+
+    assert.equal(report.schemaVersion, 1);
+    assert.equal(report.workflowConfig.valid, true);
+    assert.deepEqual(report.workflowConfig.config, config);
+  }
 });
 
 test("a tracked instruction file deleted from the working tree is reported", (t) => {
