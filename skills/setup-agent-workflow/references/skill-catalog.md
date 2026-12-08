@@ -2,7 +2,7 @@
 
 The external skills, plugins and tools this workflow can use, where each one comes from, how to install it for each agent, and what to do without it. Every dependency here is **optional**. A missing one never stops the setup; it changes which procedure the generated files point at.
 
-The inventory (`scripts/inventory.mjs`) is the source of truth for what is installed, for which agent, and whether a skill is user-only. This file says what to look for and how to get it. Install commands below were taken from each project's README (checked 2026-11-10) or, for the `claude` and `skills` CLIs, from their `--help` output. The agent can't know whether a README changed since then, so when recommending a command, say that the catalog was checked on that date and may be stale, and that the linked README is the authority. If a command fails or the README at hand differs, use the README's form, say so, and ask again before running it: a changed command is not the one the user approved.
+The inventory (`scripts/inventory.mjs`) is the source of truth for what is installed, for which agent, and whether a skill is user-only. This file says what to look for and how to get it. Install commands below were taken from each project's README or, for the `claude` and `skills` CLIs, from their `--help` output. README commands were checked on 2026-11-10 unless the source entry gives a newer date. When recommending a command, give its check date and say that the command may be stale and the linked README is the authority. If a command fails or the README at hand differs, use the README's form, say so, and ask again before running it: a changed command is not the one the user approved.
 
 Every install in this file takes the repository's current default branch (or `@latest`). None is pinned to a release or commit; say so in the recommendation.
 
@@ -56,14 +56,14 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 - **Repository:** https://github.com/mattpocock/skills
 - **Purpose:** clarify, spec, ticket, implement, TDD, triage, review, PR preparation, retrospectives and agent instruction editing.
 - **Relevant:** every project.
-- **Install:**
+- **Install** (checked on 2026-12-08 against the upstream README):
 
   | Agent | Commands |
   |---|---|
   | Claude Code | `claude plugin install mattpocock-skills@claude-plugins-official` |
   | Codex | `codex plugin marketplace add mattpocock/skills`, then `codex plugin add mattpocock-skills@mattpocock` |
   | GitHub Copilot CLI | `copilot plugin marketplace add mattpocock/skills`, then `copilot plugin install mattpocock-skills@mattpocock`; the README also asks for an `extraKnownMarketplaces` entry in `~/.copilot/settings.json`, which the user adds |
-  | Gemini CLI | `gemini skills install https://github.com/mattpocock/skills.git --path skills/engineering` (and `--path skills/productivity`) |
+  | Gemini CLI | `gemini skills install https://github.com/mattpocock/skills.git --path skills/engineering`, then `gemini skills install https://github.com/mattpocock/skills.git --path skills/productivity` |
   | Any skills CLI agent | `npx skills@latest add mattpocock/skills -a <agent>`; include `setup-matt-pocock-skills` when choosing skills |
 
 - **After install:** if `docs/agents/issue-tracker.md` doesn't exist (inventory `docs.trackerConfigured: false`), tell the user to run `/setup-matt-pocock-skills` once. It is user-invoked: no agent or skill can start it. When it has already run, don't recommend it again and never overwrite its files.

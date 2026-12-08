@@ -69,7 +69,7 @@ npx skills add Bravo6Dev/skills --global
 | [`add-feature`](#add-feature)               | Scaffold a feature in the older Carter/MediatR template. |
 | [`vertical-slice-architecture`](#vertical-slice-architecture) | Set up a complete .NET vertical-slice architecture and reference template. |
 | [`vertical-slice-feature`](#vertical-slice-feature) | Add or audit a use case in an existing co-located vertical-slice project. |
-| [`setup-agent-workflow`](#setup-agent-workflow) | Generate `AGENTS.md`, `CLAUDE.md` and a workflow doc from the tools you actually have; recommend and install missing ones with approval. |
+| [`setup-agent-workflow`](#setup-agent-workflow) | Set up an agent workflow with PR preparation and an optional retrospective, or adopt workflow improvements while preserving customizations and delegation. |
 
 ---
 
@@ -235,7 +235,7 @@ User: "audit the wallet transactions feature"
 
 ### `setup-agent-workflow`
 
-**Description:** Generates, refreshes or audits a repository's `AGENTS.md`, `CLAUDE.md` and agent workflow doc, so every coding agent follows one workflow (clarify, spec, tickets, implement, verify, review, land). It detects the stack, the host agent, and the installed skills, plugins and CLIs. It recommends the relevant missing ones with official links, installs only what you approve, and falls back to written procedures for the rest. Works for new and existing projects.
+**Description:** Generates, refreshes or audits a repository's `AGENTS.md`, `CLAUDE.md` and agent workflow doc. Setup covers clarification, spec, tickets, implementation, verification, review, PR preparation before landing, and an optional retrospective after landing that the user can start. It detects the stack, the host agent, and the installed skills, plugins and CLIs. It recommends the relevant missing ones with official links, installs only what you approve, and falls back to written procedures for the rest. Works for new and existing projects.
 
 **The point:** Agent instructions written by hand drift. They name skills that aren't installed, commands that were never run, and tools one agent has but another doesn't. This skill builds the instructions from what is actually available, for each agent, and records what you chose not to install, so it doesn't ask again.
 
@@ -248,7 +248,7 @@ User: "audit the wallet transactions feature"
   - the status of every catalog dependency.
 - New projects: a short interview and, with approval, skeletons for the business reference, architecture doc and first ADR.
 - Existing projects: conventions, gates, branch model and commit style taken from the code and git history. Instruction files are updated in place, never overwritten.
-- Refresh (in-place updates for drift only) and audit (a read-only report).
+- Capability-based refresh proposes missing workflow steps in the existing lifecycle and reports conflicts with customizations. With your approval, it adopts workflow improvements in place, keeps customizations by default, and preserves delegation. Audit reports missing capabilities, conflicts and drift without making changes.
 - Stack references for .NET and React, plus a generic one for other stacks.
 
 #### Recommended toolchain
@@ -279,7 +279,7 @@ Everything here is optional. The skill recommends only what matches the detected
 Missing, declined, failed or unsupported dependencies are replaced by written step procedures that the agent follows with the tools it already has:
 
 - planning, spec, ticket and implementation steps;
-- a manual review checklist;
+- a manual review checklist, plus procedures for PR preparation and the optional retrospective;
 - the project's own lint, type, test and build gates instead of React Doctor;
 - the .NET SDK commands instead of the .NET plugins;
 - manual GitHub steps without `gh`;
