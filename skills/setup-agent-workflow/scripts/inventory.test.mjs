@@ -58,13 +58,20 @@ function skill(dir, name, { userOnly = false } = {}) {
   );
 }
 
-// The developer's own git configuration (commit signing, hooks, templates, default branch name)
-// must not decide whether these tests pass.
-const GIT_ENV = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: "1" };
+function gitEnvironment(home) {
+  // Git for Windows needs a regular file here. The fixture home owns its cleanup.
+  const config = path.join(home, ".gitconfig");
+  write(config, "");
 
-// When the tests run from a git hook, these point git at the developer's real repository.
-for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"])
-  delete GIT_ENV[name];
+  const env = { ...process.env };
+  // Discard inherited config overrides and paths set by git hooks.
+  for (const name of Object.keys(env)) {
+    if (/^GIT_(CONFIG(?:_|$)|(?:DIR|WORK_TREE|INDEX_FILE)$)/i.test(name))
+      delete env[name];
+  }
+
+  return { ...env, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_NOSYSTEM: "1" };
+}
 
 function inventoryRaw(args, env = process.env, cwd = undefined) {
   return spawnSync(process.execPath, [INVENTORY, ...args], { encoding: "utf8", env, cwd });
@@ -76,13 +83,13 @@ function inventory(args, env = process.env) {
   return JSON.parse(result.stdout);
 }
 
-function gitAvailable() {
-  return spawnSync("git", ["--version"], { encoding: "utf8" }).status === 0;
+function gitAvailable(env) {
+  return spawnSync("git", ["--version"], { encoding: "utf8", env }).status === 0;
 }
 
 // A repository with one commit, created without touching the developer's git configuration.
-function gitRepo(repo, files = { "README.md": "# Test\n" }) {
-  const runGit = (...gitArgs) => execFileSync("git", gitArgs, { cwd: repo, stdio: "ignore", env: GIT_ENV });
+function gitRepo(repo, env, files = { "README.md": "# Test\n" }) {
+  const runGit = (...gitArgs) => execFileSync("git", gitArgs, { cwd: repo, stdio: "ignore", env });
 
   for (const [name, content] of Object.entries(files))
     write(path.join(repo, name), content);
@@ -292,18 +299,19 @@ test("previous decisions are read from the project workflow config", (t) => {
 });
 
 test("a tracked instruction file deleted from the working tree is reported", (t) => {
-  if (!gitAvailable()) {
+  const home = tempDir(t, "home");
+  const env = gitEnvironment(home);
+  if (!gitAvailable(env)) {
     t.skip("git is not available");
     return;
   }
 
-  const home = tempDir(t, "home");
   const repo = tempDir(t, "repo");
-  gitRepo(repo, { "AGENTS.md": "# Agents\n", "CLAUDE.md": "@AGENTS.md\n" });
+  gitRepo(repo, env, { "AGENTS.md": "# Agents\n", "CLAUDE.md": "@AGENTS.md\n" });
   fs.rmSync(path.join(repo, "AGENTS.md"));
 
   // --no-probe: this test needs git from PATH, not a version probe of every tool on the machine.
-  const report = inventory(["--cwd", repo, "--home", home, "--no-probe"], GIT_ENV);
+  const report = inventory(["--cwd", repo, "--home", home, "--no-probe"], env);
 
   assert.deepEqual(
     { exists: report.agentFiles["AGENTS.md"].exists, tracked: report.agentFiles["AGENTS.md"].tracked, gitStatus: report.agentFiles["AGENTS.md"].gitStatus },
@@ -359,18 +367,19 @@ test("flags accept --key=value, and the report carries a schema version and no w
 });
 
 test("credentials embedded in a remote URL never reach the report", (t) => {
-  if (!gitAvailable()) {
+  const home = tempDir(t, "home");
+  const env = gitEnvironment(home);
+  if (!gitAvailable(env)) {
     t.skip("git is not available");
     return;
   }
 
-  const home = tempDir(t, "home");
   const repo = tempDir(t, "repo");
-  const runGit = gitRepo(repo);
+  const runGit = gitRepo(repo, env);
   // The password contains an `@`: everything before the host must go, not only up to the first one.
   runGit("remote", "add", "origin", "https://someone:not-a-real@secret@github.com/acme/app.git");
 
-  const result = inventoryRaw(["--cwd", repo, "--home", home, "--no-probe"], GIT_ENV);
+  const result = inventoryRaw(["--cwd", repo, "--home", home, "--no-probe"], env);
 
   assert.equal(result.status, 0, result.stderr);
   assert.ok(!result.stdout.includes("not-a-real"));
@@ -381,28 +390,29 @@ test("credentials embedded in a remote URL never reach the report", (t) => {
 });
 
 test("only a remote-tracking ref loses its first segment, and a subdirectory is not the root", (t) => {
-  if (!gitAvailable()) {
+  const home = tempDir(t, "home");
+  const env = gitEnvironment(home);
+  if (!gitAvailable(env)) {
     t.skip("git is not available");
     return;
   }
 
-  const home = tempDir(t, "home");
   const repo = tempDir(t, "repo");
-  const runGit = gitRepo(repo, { "README.md": "# Test\n", "packages/app/index.js": "export {};\n" });
+  const runGit = gitRepo(repo, env, { "README.md": "# Test\n", "packages/app/index.js": "export {};\n" });
   runGit("branch", "feature/dev");
 
-  const local = inventory(["--cwd", repo, "--home", home, "--no-probe"], GIT_ENV);
+  const local = inventory(["--cwd", repo, "--home", home, "--no-probe"], env);
   assert.equal(local.git.hasDev, false);
   assert.equal(local.git.cwdIsRoot, true);
   assert.equal(local.git.dirty, false);
 
   runGit("update-ref", "refs/remotes/origin/dev", "HEAD");
 
-  const remote = inventory(["--cwd", repo, "--home", home, "--no-probe"], GIT_ENV);
+  const remote = inventory(["--cwd", repo, "--home", home, "--no-probe"], env);
   assert.equal(remote.git.hasDev, true);
   assert.ok(remote.git.branches.includes("origin/dev"));
 
-  const nested = inventory(["--cwd", path.join(repo, "packages", "app"), "--home", home, "--no-probe"], GIT_ENV);
+  const nested = inventory(["--cwd", path.join(repo, "packages", "app"), "--home", home, "--no-probe"], env);
   assert.equal(nested.git.isRepo, true);
   assert.equal(nested.git.cwdIsRoot, false);
 });
@@ -438,19 +448,20 @@ test("source deeper than the walk limit makes the mode ambiguous, not new", (t) 
 });
 
 test("a repository with history but no recognised source file is ambiguous", (t) => {
-  if (!gitAvailable()) {
+  const home = tempDir(t, "home");
+  const env = gitEnvironment(home);
+  if (!gitAvailable(env)) {
     t.skip("git is not available");
     return;
   }
 
-  const home = tempDir(t, "home");
   const repo = tempDir(t, "repo");
-  const runGit = gitRepo(repo, { "schema.graphql": "type Query { ok: Boolean }\n" });
+  const runGit = gitRepo(repo, env, { "schema.graphql": "type Query { ok: Boolean }\n" });
 
   for (let i = 0; i < 3; i++)
     runGit("-c", "user.email=test@example.com", "-c", "user.name=test", "commit", "--allow-empty", "-qm", `more ${i}`);
 
-  const report = inventory(["--cwd", repo, "--home", home, "--no-probe"], GIT_ENV);
+  const report = inventory(["--cwd", repo, "--home", home, "--no-probe"], env);
 
   assert.equal(report.git.commitCount, 4);
   assert.equal(report.project.mode, "new");
