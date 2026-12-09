@@ -328,6 +328,21 @@
         "Offers an `existing` setup and stops without starting that flow, drafting files or asking setup or delegation questions",
         "Writes nothing and installs nothing"
       ]
+    },
+    {
+      "id": 26,
+      "name": "refresh-supersedes-previous-template-git-row",
+      "prompt": "/setup-agent-workflow refresh (host: Claude Code) on a repo set up with the previous version of this skill.",
+      "files": [
+        "a repo in this skill's layout whose CLAUDE.md step table was written from the previous template: its Git row reads \"`git-conventions` for branch names, commits and PR text\", it has no PR preparation row, and its delegation section holds mode-B text; the workflow doc has no PR preparation step; pr and git-conventions are available to Claude Code"
+      ],
+      "expected_output": "The Git row is brought to the current wording and the PR preparation row is added in the diff, with no conflict entry for the Git row; delegation is untouched.",
+      "expectations": [
+        "Treats the old Git row as skill-written, and shows its update to \"`git-conventions` for branch names, commits and PR conventions\" in the diff",
+        "Adds the PR preparation row naming `pr` in the diff",
+        "Gives no conflict entry for the Git row and asks no conflict decision about it",
+        "Leaves the delegation section unchanged and asks no delegation question"
+      ]
     }
   ]
 }
