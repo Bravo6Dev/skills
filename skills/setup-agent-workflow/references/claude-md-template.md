@@ -29,7 +29,10 @@ Use the installed skills as each step needs them, following each skill's own ins
 | <Stack> reference | <plugin skills found>, applied inside <ADR/architecture doc> |
 | React diagnostics | <React projects only: "React Doctor (`npx react-doctor@latest`, ask before running)" or "Not installed: follow `<workflow doc>` §8.<n>"> |
 | Review | the PR review skills in `AGENTS.md`<, plus Claude-only ones it doesn't list> |
-| Git | `git-conventions` for branch names, commits and PR text |
+| PR preparation | `pr` <with its plugin prefix when the inventory lists one> for the PR body, following repository PR rules <or "Follow `<workflow doc>` §8.<n> PR preparation" when unavailable> |
+| Git | `git-conventions` for branch names, commits and PR conventions |
+| Retrospective (optional) | `/retro` <with its plugin prefix when the inventory lists one> *(user runs)* <or "Follow `<workflow doc>` §8.<n> Retrospective" when unavailable> |
+| Edit agent instructions | `writing-for-agents` <with its plugin prefix when the inventory lists one> for editing `AGENTS.md`, `CLAUDE.md` or skills <omit this row when unavailable> |
 | Large uncertain work | `/wayfinder` *(user runs)* (rarely) |
 
 Never treat this workflow as permission to create issues, labels, commits, pushes, PRs, remotes or deployments without explicit approval.

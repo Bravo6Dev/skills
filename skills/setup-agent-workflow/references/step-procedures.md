@@ -2,7 +2,7 @@
 
 Written procedures that replace a missing, declined, unsupported or failed dependency. They are steps an agent follows with the tools it already has, not skills, and they are never described as equivalent to the tool they replace when its coverage differs.
 
-When the user chooses one, put it in the workflow doc's **Step procedures** section as `§8.<n> <Step>`, adapted to the project's tracker and names. `<Step>` is the procedure's heading below without its `F<n>.` id (`§8.2 Clarify`, `§8.8 React diagnostics without React Doctor`). `F1`–`F11` are this skill's own ids for the procedures: generated files and the workflow config never use them; they refer to the `§8.<n>` heading. Then point the step's row (in `CLAUDE.md`, or in `AGENTS.md` **Skills by step** when there is no `CLAUDE.md`) and the phase text at that heading. Where a procedure mentions a glossary, decision register or ADRs the project doesn't have, drop that part instead of pointing at a missing file.
+When the user chooses one, put it in the workflow doc's **Step procedures** section as `§8.<n> <Step>`, adapted to the project's tracker and names. `<Step>` is the procedure's heading below without its `F<n>.` id (`§8.2 Clarify`, `§8.8 React diagnostics without React Doctor`). `F1`–`F13` are this skill's own ids for the procedures: generated files and the workflow config never use them; they refer to the `§8.<n>` heading. Then point the step's row (in `CLAUDE.md`, or in `AGENTS.md` **Skills by step** when there is no `CLAUDE.md`) and the phase text at that heading. Where a procedure mentions a glossary, decision register or ADRs the project doesn't have, drop that part instead of pointing at a missing file.
 
 **Never report an unexecuted check as passed.** Every gate and diagnostic is reported as **run and passed**, **run and failed** or **not run**, with the reason when it wasn't run.
 
@@ -72,3 +72,13 @@ When `gh` is missing or not signed in:
 Install guidance for `gh` is in [cli-tools.md](cli-tools.md); signing in (`gh auth login`) is interactive and the user runs it.
 
 The same applies to `glab` for GitLab, with the GitLab web pages.
+
+## F12. PR preparation
+
+After review, any rework and verification, draft the PR text in the repository's format with its tracker links. Include a short summary, evidence that the change works, how reversible it is and what it could affect. Fit this information into the repository's existing format. Follow its git conventions and approval rules for opening and merging the PR.
+
+## F13. Retrospective
+
+1. Review what went wrong or took longer than it needed to.
+2. Propose specific improvements, favoring an automated check where practical. Present project improvements and global skill or workflow suggestions separately.
+3. Ask before applying any project improvement. Apply only approved changes to existing repository files or automated checks and create no documentation file, including `CODING_STANDARDS.md`. Report global suggestions for the user to handle separately.

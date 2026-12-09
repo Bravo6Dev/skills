@@ -2,7 +2,7 @@
 
 The external skills, plugins and tools this workflow can use, where each one comes from, how to install it for each agent, and what to do without it. Every dependency here is **optional**. A missing one never stops the setup; it changes which procedure the generated files point at.
 
-The inventory (`scripts/inventory.mjs`) is the source of truth for what is installed, for which agent, and whether a skill is user-only. This file says what to look for and how to get it. Install commands below were taken from each project's README (checked 2026-11-10) or, for the `claude` and `skills` CLIs, from their `--help` output. The agent can't know whether a README changed since then, so when recommending a command, say that the catalog was checked on that date and may be stale, and that the linked README is the authority. If a command fails or the README at hand differs, use the README's form, say so, and ask again before running it: a changed command is not the one the user approved.
+The inventory (`scripts/inventory.mjs`) is the source of truth for what is installed, for which agent, and whether a skill is user-only. This file says what to look for and how to get it. Install commands below were taken from each project's README or, for the `claude` and `skills` CLIs, from their `--help` output. README commands were checked on 2026-11-10 unless the source entry gives a newer date. When recommending a command, give its check date and say that the command may be stale and the linked README is the authority. If a command fails or the README at hand differs, use the README's form, say so, and ask again before running it: a changed command is not the one the user approved.
 
 Every install in this file takes the repository's current default branch (or `@latest`). None is pinned to a release or commit; say so in the recommendation.
 
@@ -54,21 +54,21 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 ### Matt Pocock skills
 
 - **Repository:** https://github.com/mattpocock/skills
-- **Purpose:** clarify, spec, ticket, implement, TDD, triage and review procedures for engineering work.
+- **Purpose:** clarify, spec, ticket, implement, TDD, triage, review, PR preparation, retrospectives and agent instruction editing.
 - **Relevant:** every project.
-- **Install:**
+- **Install** (checked on 2026-12-08 against the upstream README):
 
   | Agent | Commands |
   |---|---|
   | Claude Code | `claude plugin install mattpocock-skills@claude-plugins-official` |
   | Codex | `codex plugin marketplace add mattpocock/skills`, then `codex plugin add mattpocock-skills@mattpocock` |
   | GitHub Copilot CLI | `copilot plugin marketplace add mattpocock/skills`, then `copilot plugin install mattpocock-skills@mattpocock`; the README also asks for an `extraKnownMarketplaces` entry in `~/.copilot/settings.json`, which the user adds |
-  | Gemini CLI | `gemini skills install https://github.com/mattpocock/skills.git --path skills/engineering` (and `--path skills/productivity`) |
+  | Gemini CLI | `gemini skills install https://github.com/mattpocock/skills.git --path skills/engineering`, then `gemini skills install https://github.com/mattpocock/skills.git --path skills/productivity` |
   | Any skills CLI agent | `npx skills@latest add mattpocock/skills -a <agent>`; include `setup-matt-pocock-skills` when choosing skills |
 
 - **After install:** if `docs/agents/issue-tracker.md` doesn't exist (inventory `docs.trackerConfigured: false`), tell the user to run `/setup-matt-pocock-skills` once. It is user-invoked: no agent or skill can start it. When it has already run, don't recommend it again and never overwrite its files.
 - **Restart:** plugin installs load in a new session.
-- **Fallback:** the written procedures in [step-procedures.md](step-procedures.md) (F1–F6, F8) and the tracker/domain files in [tracker-and-domain.md](tracker-and-domain.md).
+- **Fallback:** the written procedures in [step-procedures.md](step-procedures.md) (F1–F6, F8, F12–F13) and the tracker/domain files in [tracker-and-domain.md](tracker-and-domain.md).
 
 ### Guard skills
 
@@ -137,6 +137,26 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 - **Relevant:** React projects (Next.js, Vite, Astro, TanStack, React Native, Expo per its README).
 - **Fallback:** F9: the project's lint, type-check, test and build gates, reported with "React Doctor diagnostics not run".
 
+## Capabilities
+
+### PR preparation
+
+- **ID** — `pr-preparation`.
+- **Lifecycle position** — after review, any rework and verification, before landing.
+- **Serving skill** — `pr` (Matt Pocock). Name it in the step table and use it as designed for the PR body. Keep its instructions in the upstream skill and follow `git-conventions` and repository PR rules.
+- **Content-based detection** — the lifecycle or its step table names `pr` (bare or plugin-prefixed) or the PR preparation procedure for this step, or directs the agent to draft the PR text from reviewed and verified work before landing. Quote the matching text and ask the user when the evidence is unclear.
+- **Neutral insertion recipe** — add a PR preparation step before landing using the repository's role names. Follow its PR format, tracker links and existing approvals for opening and merging. Keep merging human and leave CI out of the step.
+- **Fallback procedure** — [PR preparation](step-procedures.md#f12-pr-preparation) when the skill is missing, declined, failed or unsupported.
+
+### Retrospective
+
+- **ID** — `retrospective`.
+- **Lifecycle position** — optional, after landing. The user may run a retrospective at any time.
+- **Serving skill** — `retro` (Matt Pocock), written as `/retro` *(user runs)* with the inventory's plugin prefix when present. The agent may suggest it when the work offered something worth learning from and never invokes it.
+- **Content-based detection** — the lifecycle or its step table names `retro` (bare or plugin-prefixed) or the Retrospective procedure for this step, or describes an optional post-landing review that proposes improvements for approval. Quote the matching text and ask the user when the evidence is unclear.
+- **Neutral insertion recipe** — append an optional Retrospective step after landing using the repository's role names. Apply approved project improvements to existing files or automated checks. Report global skill or workflow improvements for the user to handle separately. Keep retrospective notes in the proposal and create no documentation file.
+- **Fallback procedure** — [Retrospective](step-procedures.md#f13-retrospective) when the skill is missing, declined, failed or unsupported.
+
 ## Workflow steps and their skills
 
 **Who starts it:** *user* skills have `disable-model-invocation: true`, so only a person typing `/<name>` can start them; write them as `/<name>` *(user runs)*. *Agent* skills may be loaded by the agent; write them by bare name. The inventory reads the real flag; trust it over this table.
@@ -158,7 +178,10 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 | .NET reference | `dotnet-*` plugins, `dotnet-claude-kit` | Microsoft, codewithmukesh | agent | F10 |
 | React diagnostics | React Doctor | millionco | agent or user | F9 |
 | Review | `code-review` (Matt Pocock), `clean-code-guard`, `test-guard`, `docs-guard` (Guard), `/security-review` (Claude Code built-in) | — | agent | F6 |
+| PR preparation | `pr` | Matt Pocock | agent | F12 |
 | Git | `git-conventions` | Bravo6Dev | agent | F7 |
+| Retrospective (optional) | `/retro` *(user runs)* | Matt Pocock | user | F13 |
+| Edit agent instructions | `writing-for-agents` | Matt Pocock | agent | none; omit the row |
 | Tracker CLI | `gh` / `glab` | GitHub / GitLab | — | F11 |
 | Delegate | `<x>-delegate`, `delegate-setup` | Delegate | agent | [delegation.md](delegation.md) |
 | Large uncertain work | `wayfinder` | Matt Pocock | user | F8 |
@@ -173,6 +196,9 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 - .NET, existing code: a `Features/` folder alone doesn't decide, because both layouts have one. Look at where the endpoint lives and which libraries the projects reference. `vertical-slice-feature` when one API project holds endpoint, request and handler together under `Features/<Area>/<UseCase>/` (typically FastEndpoints); `add-feature` when handlers sit in a separate Application project (`Application/Features/<Feature>/<UseCase>/`, MediatR + ErrorOr) and Carter modules in the Web API project expose them; neither for another pattern (use F5 plus the conventions the code shows).
 - .NET, new project with a vertical-slice stack the user chose: `vertical-slice-architecture` for the foundation ticket, then `vertical-slice-feature`.
 - Review: list every available review skill under **PR review skills**, each with the part of the change it covers.
+- PR preparation: keep the row even when the skill is unavailable. Use the PR preparation procedure when `pr` is missing, declined, failed or unsupported for an agent in use. Include it in the workflow doc when any agent in use needs it, even if a Claude-only row names the skill.
+- Retrospective: keep the optional row and point it at the Retrospective procedure when `retro` is unavailable to the agents the table addresses. Include the procedure in the workflow doc when any agent in use needs it, even if a Claude-only row names the skill.
+- Edit agent instructions: add the row for later edits to `AGENTS.md`, `CLAUDE.md` or skills only when `writing-for-agents` is available to the agents the table addresses.
 
 ## Where a skill may be named
 
@@ -181,4 +207,4 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
   - as the skill for a step, only when `skills[name].agents` covers every agent the team uses, or the user confirms the others have it.
   Plugin skills (`<plugin>:<skill>`) go in `AGENTS.md` in one case only: there is no separate `CLAUDE.md` (Claude Code isn't among the agents in use, or `CLAUDE.md` is a link to `AGENTS.md` that the user kept as one shared file), so the step table lives in `AGENTS.md` **Skills by step**, and the user confirmed that every agent in use has the plugin (the inventory can't see Codex or Copilot plugins; it marks that with `notCheckedFor` on the .NET plugin components only).
 - **`CLAUDE.md`** may name any skill available to `claude-code`, plus Claude Code built-ins.
-- **The workflow doc** describes steps, not skills. If an existing workflow doc already names skills, leave that alone unless the user asks.
+- **The workflow doc** describes steps, not skills, except for the optional user-run retrospective command under the workflow template's availability rule. If an existing workflow doc already names skills, leave that alone unless the user asks.

@@ -1,6 +1,6 @@
 # `docs/agents/workflow.md` template
 
-The long-form workflow that `AGENTS.md` routes to. It describes **steps**, not tools: an agent without any skill can follow it. Claude Code's skill choices for each step stay in `CLAUDE.md`.
+The long-form workflow that `AGENTS.md` routes to. An agent without any skill can follow its steps. Claude Code's skill choices for each step stay in `CLAUDE.md`.
 
 If the repo already has an equivalent document (see **Workflow doc** under Classify in `SKILL.md`), don't write this file. Link to the existing one from `AGENTS.md` and `CLAUDE.md`, and propose as additions only the sections below that it lacks. Use its own section numbers in every link.
 
@@ -67,7 +67,13 @@ Delegation is defined per agent: <when Claude Code is in use: "Claude Code's pro
 
 ### E. Review and land
 
-Review each change as §4 describes. Land it as §3 describes: commit, push, open or update the pull request and merge only with explicit approval, then report what landed and what is still open.
+Review each change as §4 describes. After review, any rework and verification, prepare the pull request text in the repository's PR format with its tracker links. <For agents without a PR preparation skill: "See §8.<n> PR preparation."> Land it as §3 describes: commit, push, open or update the pull request and merge only with explicit approval, then report what landed and what is still open.
+
+### F. Retrospective (optional)
+
+After landing, the agent may suggest a retrospective when the work offered something worth learning from. The user may start one at any time. <If the same command is available to every agent in use: "To run one, use `/retro` *(user runs)*." Keep the inventory's plugin prefix when present. When the command is named only in an agent's step table, refer to that row for that agent. For agents who need the fallback: "See §8.<n> Retrospective."> Only the user can invoke a retrospective skill.
+
+Apply project improvements only with approval, using existing repository files or automated checks. Create no documentation file for the retrospective. Report global skill or workflow improvements for the user to handle separately.
 
 ## 3. Issues, branches and pull requests
 
@@ -114,7 +120,7 @@ Update this guide when a workflow step or command changes; the business referenc
 
 ## 8. Step procedures
 
-<Only when at least one step has no installed skill, or the tracker is GitHub or GitLab (the tracker-without-CLI procedure is always included then). One subsection per procedure the user chose, from step-procedures.md (F1–F11), adapted to the project's tracker and names. The `F<n>` ids are the skill's own names for the procedures; they never appear in this document, which refers to them by `§8.<n>` and heading:>
+<Only when at least one step needs a fallback, or the tracker is GitHub or GitLab (the tracker-without-CLI procedure is always included then). One subsection per procedure used, from step-procedures.md (F1–F13), adapted to the project's tracker and names. The `F<n>` ids are the skill's own names for the procedures; they never appear in this document, which refers to them by `§8.<n>` and heading:>
 
 ### 8.1 <Step>
 
@@ -123,8 +129,8 @@ Update this guide when a workflow step or command changes; the business referenc
 
 ## Writing rules
 
-- Phase text is written for an agent with no skills. Skill names appear only in `CLAUDE.md`, or in `AGENTS.md` **Skills by step** when there is no `CLAUDE.md`.
-- Step procedures live only in §8, numbered `8.1`, `8.2`, … in the order of the phases they serve (setup, clarify, specify, split, implement, review), followed by the ones tied to no phase (git, large work, stack diagnostics, tracker). The numbers are this document's own and don't match the skill's `F<n>` ids. Phase text and `CLAUDE.md` rows point at `§8.<n>`. Leave out §8 only when every step has a skill and the tracker is neither GitHub nor GitLab.
+- Phase text is written for an agent with no skills. Skill names appear in `CLAUDE.md`, or in `AGENTS.md` **Skills by step** when there is no `CLAUDE.md`. Follow §2 F's availability rule for the user-run retrospective command in the workflow doc.
+- Step procedures live only in §8, numbered `8.1`, `8.2`, … in the order of the phases they serve (setup, clarify, specify, split, implement, review), followed by the ones tied to no phase (git, large work, stack diagnostics, tracker). As an exception to phase ordering, append PR preparation and Retrospective when needed, in that order, so existing procedures keep their numbers. The numbers are this document's own and don't match the skill's `F<n>` ids. Phase text and step table rows point at `§8.<n>`. Leave out §8 only when no step needs a fallback and the tracker is neither GitHub nor GitLab.
 - Gate commands go in exactly one place: the README when it records them, otherwise the gate table here. The other file links to it. The verification marks always live here, in §2 C: in the gate table's Status column, or, when the README holds the commands, in the status note after the pointer to it. The README is not edited to carry them.
 - Mark a command **verified** only if it was run in this session and passed (with the date), or it already carries a **verified <date>** mark from an earlier run (keep that date). A command that the README or CI only lists is **not run**: say where it is recorded, and don't present it as passing.
 - Adapt §6 to the project: drop the database line when there is no database, and keep the secrets, approval and remote lines always.

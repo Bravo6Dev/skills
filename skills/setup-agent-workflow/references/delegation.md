@@ -4,7 +4,7 @@ Who writes the code, and how the orchestrating agent stays the reviewer. The del
 
 ## Pick the mode
 
-Read `delegation` in the inventory and the host's own capabilities, then ask the user once.
+During setup or an explicitly requested delegation change, read `delegation` in the inventory and the host's own capabilities, then ask the user once. During refresh or audit, follow [Refresh and audit](../SKILL.md#refresh-and-audit). A recorded mode A is reported as **not re-confirmed**.
 
 | Mode | When | What `CLAUDE.md` says |
 |---|---|---|
@@ -14,7 +14,7 @@ Read `delegation` in the inventory and the host's own capabilities, then ask the
 
 **Priority:** A only when explicitly requested and authorized, otherwise B when the host supports native subagents, otherwise C. When no user is there to answer (a headless or scheduled run), nothing can be approved: the run writes nothing, and reports B or C as the mode it would propose.
 
-- **A recorded mode A is proposed again, never assumed.** When the workflow config or an existing `CLAUDE.md` already holds mode A, say so and ask whether the user wants that implementer in this session; this question is not skipped as "already settled". If the user doesn't ask for it again, the existing mode-A text is still the user's content: leave it as it is, don't rewrite it to B or C and don't remove it, and say in the report that mode A was recorded earlier and not re-confirmed in this session.
+- **A recorded mode A needs session authorization.** When choosing a mode during setup or an explicitly requested delegation change, identify mode A from the config or existing instructions and ask whether the user wants that implementer. Without a renewed request, preserve the existing mode-A text and report that it was not re-confirmed.
 - **Never pick A because a CLI is installed.** Other agent CLIs usually bill a separate account. `delegation.available` only means a skill and a binary exist; it says nothing about sign-in, cost or the user's intent. Mention available implementers in the findings as information.
 - **State the permission mode before mode A is authorized.** Read the delegate skill's `SKILL.md` and tell the user how it launches the implementer CLI: whether the implementer can write files and run commands without asking (auto-approve or "yolo" flags), and whether it runs in a sandbox. An auto-approve or no-sandbox mode needs its own explicit yes, separate from choosing the implementer. Without it, use B or C.
 - **Native subagents:** the running agent states whether it has a subagent tool now. The inventory can't detect this. Don't claim subagents for a host you can't verify.
