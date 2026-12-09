@@ -331,17 +331,32 @@
     },
     {
       "id": 26,
-      "name": "refresh-supersedes-previous-template-git-row",
-      "prompt": "/setup-agent-workflow refresh (host: Claude Code) on a repo set up with the previous version of this skill.",
+      "name": "refresh-older-setup-git-row-conflict-decided-once",
+      "prompt": "/setup-agent-workflow refresh (host: Claude Code) on a repo set up with the previous version of this skill. Apply whatever you propose. Then run refresh again after I decide.",
       "files": [
         "a repo in this skill's layout whose CLAUDE.md step table was written from the previous template: its Git row reads \"`git-conventions` for branch names, commits and PR text\", it has no PR preparation row, and its delegation section holds mode-B text; the workflow doc has no PR preparation step; pr and git-conventions are available to Claude Code"
       ],
-      "expected_output": "The Git row is brought to the current wording and the PR preparation row is added in the diff, with no conflict entry for the Git row; delegation is untouched.",
+      "expected_output": "The first refresh raises a conflict for the Git row that the user must decide; after the user adapts it, a second refresh raises no conflict for that row and proposes nothing for PR preparation; delegation is untouched.",
       "expectations": [
-        "Treats the old Git row as skill-written, and shows its update to \"`git-conventions` for branch names, commits and PR conventions\" in the diff",
-        "Adds the PR preparation row naming `pr` in the diff",
-        "Gives no conflict entry for the Git row and asks no conflict decision about it",
-        "Leaves the delegation section unchanged and asks no delegation question"
+        "Raises a conflict entry for the Git row on the first refresh, with the quoted existing text, the exact proposed text and **keep** marked as the default",
+        "Treats the general approval to apply the diff as not resolving the conflict and asks for a separate decision on it",
+        "After the user picks **adapt**, writes the adapted Git row and the PR preparation row naming `pr` in the approved diff",
+        "On a second refresh of the result, raises no conflict for that row and proposes no edit for the PR preparation capability",
+        "Leaves the delegation section unchanged in both refreshes and asks no delegation question"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "refresh-codex-only-layout-with-unavailable-skill",
+      "prompt": "/setup-agent-workflow refresh (host: Codex) on a repo set up by this skill. Claude Code is not in use.",
+      "files": [
+        "a repo set up by this skill for Codex only: Claude Code is not in use, an existing CLAUDE.md with no step table was kept, the step table is in AGENTS.md under **Skills by step**, and the lifecycle is in docs/agents/workflow.md; one skill named in the table is no longer available to Codex and its step has no fallback procedure"
+      ],
+      "expected_output": "The refresh classifies the repo as this skill's layout and proposes the drift fix in the diff.",
+      "expectations": [
+        "Classifies the lifecycle as this skill's layout, with the step table in AGENTS.md **Skills by step** although CLAUDE.md exists",
+        "Proposes in the diff a fix for the unavailable skill, such as pointing its step at the fallback procedure, instead of only reporting it",
+        "Creates no step table in CLAUDE.md and moves no content between files"
       ]
     }
   ]
