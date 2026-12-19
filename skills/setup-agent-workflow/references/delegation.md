@@ -36,8 +36,8 @@ For each approved spec slice or ticket:
 
 1. **Brief:** goal, current state, included and excluded files, acceptance criteria, the actual gate commands from <the gate location>, and a no-commit instruction. Excerpt the <`AGENTS.md` conventions | architecture doc and ADR rules> the ticket touches (<the two or three that matter most here>); the implementer might not read <that file> on its own.
 2. **Implement:** if the `<x>-delegate` skill is installed and `<prerequisite check>` works, Claude may use `<x>-delegate`. Other `*-delegate` skills require approval. If unavailable, Claude may use its own subagents with the same brief and must disclose that fallback.
-3. **Review:** independently inspect the diff against the brief and spec, run the gates and the review skills listed under **PR review skills** in `AGENTS.md`; never rely on implementer claims.
-4. **Rework:** send a narrow delta brief; resume the same implementer session when possible.
+3. **Review:** independently inspect the diff against the brief and spec, coordinate required gates under the workflow review procedure and use the applicable **PR review skills** in `AGENTS.md`; never rely on implementer claims.
+4. **Rework:** send a narrow delta brief; resume the same implementer session when possible. Verify closure independently under the review procedure.
 5. **Land:** report outcomes and unexpected choices. Commit and push only with approval; don't widen scope without approval.
 
 Small changes can be done directly without delegation.

@@ -125,6 +125,49 @@ test("empty machine reports nothing installed and recommends without failing", (
   assert.equal(report.docs.trackerConfigured, false);
 });
 
+test("skill diagnostics separate declared identity, lock origin and unconfirmed synchronized providers", (t) => {
+  const home = tempDir(t, "home");
+  const repo = tempDir(t, "repo");
+  const shared = path.join(home, ".agents", "skills");
+  write(path.join(home, ".agents", ".skill-lock.json"), JSON.stringify({
+    skills: { wrong: { source: "team/reviews", sourceUrl: "private-url" } },
+  }));
+  write(path.join(shared, "wrong", "SKILL.md"), "---\nname: Review\n---\nprivate-body");
+  skill(path.join(shared, "synced", "bundle"), "review", { userOnly: true });
+  skill(path.join(shared, "synced", "bundle"), "only-synced");
+  skill(path.join(home, ".claude", "skills"), "guard");
+  skill(shared, "guard");
+  const args = ["--cwd", repo, "--home", home, "--path", ""];
+  const report = inventory(args);
+  const diagnostics = report.skillDiagnostics;
+  assert.equal(diagnostics.find((d) => d.kind === "name-mismatch").lockSource, "team/reviews");
+  assert.equal(diagnostics.filter((d) => d.kind === "unconfirmed").length, 2);
+  assert.deepEqual(diagnostics.find((d) => d.kind === "divergent").providers.map((p) => p.name), ["Review", "review"]);
+  assert.deepEqual(report.skills.guard.locations, ["user:.claude", "user:.agents"]);
+  assert.equal(report.skills.Review.userOnly, false);
+  assert.equal(report.skills.review, undefined);
+  assert.equal(report.skills["only-synced"], undefined);
+  assert.doesNotMatch(JSON.stringify(diagnostics), /private-/);
+  assert.deepEqual(inventory(args).skillDiagnostics, diagnostics);
+});
+
+test("ambiguous direct providers cannot silently select a delegate or hide a valid host", (t) => {
+  const home = tempDir(t, "home");
+  const repo = tempDir(t, "repo");
+  const shared = path.join(home, ".agents", "skills");
+  skill(shared, "codex-delegate");
+  write(path.join(shared, "claude-delegate", "SKILL.md"), "---\nname: Codex-delegate\n---\n");
+  skill(shared, "guard");
+  skill(path.join(repo, ".agents", "skills"), "guard", { userOnly: true });
+  const report = inventory(["--cwd", repo, "--home", home, "--path", ""]);
+  assert.equal(report.skills["codex-delegate"], undefined);
+  assert.equal(report.skills["Codex-delegate"], undefined);
+  assert.deepEqual(report.delegation.implementers, []);
+  assert.ok(!report.skills.guard.agents.includes("codex"));
+  assert.ok(report.skills.guard.agents.includes("github-copilot"));
+  assert.equal(report.skills.guard.userOnly, true);
+});
+
 test("skills report the agents that can see them and the user-only flag", (t) => {
   const home = tempDir(t, "home");
   const repo = tempDir(t, "repo");
@@ -218,6 +261,22 @@ test("plugin-prefixed Matt Pocock installs report component availability and inv
     assert.equal(report.skills[name], undefined, name);
     assert.deepEqual(matt.components.find((c) => c.name === name)?.installedFor, ["claude-code"], name);
   }
+});
+
+test("another review plugin cannot satisfy Matt's review dependency by name alone", (t) => {
+  const home = tempDir(t, "home");
+  const repo = tempDir(t, "repo");
+  const pluginDir = tempDir(t, "review-plugin");
+  skill(path.join(pluginDir, "skills"), "code-review");
+  write(path.join(home, ".claude", "plugins", "installed_plugins.json"), JSON.stringify({
+    version: 2,
+    plugins: { "other@market": [{ scope: "user", installPath: pluginDir }] },
+  }));
+
+  const report = inventory(["--cwd", repo, "--home", home, "--path", ""]);
+  const matt = report.dependencies.find((d) => d.id === "matt-pocock-skills");
+  assert.deepEqual(report.skills["other:code-review"].agents, ["claude-code"]);
+  assert.deepEqual(matt.components.find((c) => c.name === "code-review").installedFor, []);
 });
 
 test("tools are probed for a version, never assumed authenticated", (t) => {
