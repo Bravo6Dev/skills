@@ -4,7 +4,7 @@ Use the following procedure in the existing review section. Link to it from plan
 
 ## Depth
 
-Before coding, estimate risk from credible impact, likelihood and uncertainty. Reassess against the merge-base diff, affected callers and any staged, unstaged or untracked work in scope. Explain changes in level. Escalate material unknowns, lower depth only with evidence. Use the highest applicable level on the affected boundary regardless of priority or diff size.
+Before the first implementation edit, estimate risk from impact, likelihood and uncertainty. For material design choices, apply the architecture check now, including for standalone tasks. Reassess against the merge-base diff, affected callers and any staged, unstaged or untracked work in scope. Explain changes in level. Escalate material unknowns, lower depth only with evidence. Use the highest applicable level on the affected boundary regardless of priority or diff size.
 
 - **L1 Routine** — localized, understood and easily recovered. Inspect and verify the affected behavior directly.
 - **L2 Behavioral** — changed behavior within known boundaries. Check standards and spec separately, including failure cases and applicable guards.
@@ -15,7 +15,7 @@ Before coding, estimate risk from credible impact, likelihood and uncertainty. R
 
 Preserve required checks, permissions and provider contracts at every level. Choose one primary provider per concern. Keep standards and spec reports separate. Use specialists for relevant code, tests, docs and security. Cover missing capabilities manually and disclose gaps. Require explicit permission before sending code to external reviewers. When a required provider is missing, a manual pass cannot satisfy that requirement. Use an authorized independent reviewer for required scrutiny. If unavailable, disclose the pending review. Optional second opinions need a distinct risk or unresolved question. Depth never grants permission to delegate, publish or mark work ready.
 
-Validate each finding against reachable behavior. Preserve its source and location. Reject unsupported claims with evidence. Assess impact independently of depth and reversibility.
+Validate reachable behavior against the requirement. For every confirmed material finding, retain its source and location and assign both a normalized S0–S2 severity based on impact and a disposition (open, reopened, pending verification, verified fixed, or explicitly accepted S2). A confirmed contract change can matter even when downstream harm is uncertain. Keep unverified assumptions separate and state what would resolve them. Omit incidental tool noise unless it affects a required check.
 
 - **S0 Critical** — catastrophic loss or exposure. Block and escalate immediately.
 - **S1 High** — material failure of an essential guarantee. Block until resolved.

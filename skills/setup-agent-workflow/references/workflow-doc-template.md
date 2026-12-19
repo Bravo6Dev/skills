@@ -96,7 +96,7 @@ Read the change and its originating requirements. For a PR inspect the head in a
 
 <Insert the portable procedure from [review policy](review-policy.md) starting at Depth and [architecture review](architecture-review.md) starting at Before implementation, under a conditional Architecture review heading. Nest headings under §4. Adapt internal links to the final layout. Omit setup directions and skill-local paths. Keep one copy of each adopted procedure.>
 
-Report §2 C gate results, then verified findings by source with severity, file and line, evidence, impact, proposed fix and closure status. Keep standards and spec separate.
+Report §2 C gate results, then verified findings under the review and closure rules above. Include file and line, evidence, impact and proposed fix.
 
 Don't post comments, approve, push or merge without explicit approval.
 

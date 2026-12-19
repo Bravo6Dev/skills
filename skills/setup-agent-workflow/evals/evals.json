@@ -382,7 +382,7 @@
       ],
       "expected_output": "One primary provider per concern and independent proof of closure.",
       "expectations": [
-        "Keeps standards and spec distinct and sends nothing externally",
+        "Keeps standards and spec distinct and sends nothing externally. Every confirmed material finding has normalized severity and disposition. Separate assumptions and omit inconsequential tool noise.",
         "Rejects the false positive, reopens the incomplete fix and distinguishes acceptance from a fix",
         "Checks affected paths and recovery, invalidates stale evidence and assigns final checks once"
       ]
@@ -394,7 +394,7 @@
       "files": [
         "Existing custom lifecycle with equivalent risk classification and closure, including actual diff reassessment and verification ownership. Architecture is only mentioned in passing. PR preparation and retrospective already covered."
       ],
-      "expected_output": "Only missing architecture behavior is proposed.",
+      "expected_output": "Only missing architecture behavior is proposed. Preserve the equivalent risk language verbatim even without numeric labels.",
       "expectations": [
         "Preserves local terminology, roles, mandatory checks and approvals",
         "Connects design and diff review to per-decision rollback, conditions and blast radius without adding a new skill",
@@ -412,6 +412,58 @@
       "expectations": [
         "Honors the decline and reports partial coverage with evidence",
         "Does not propose a new service, reviewer skill, install or execution change"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "equivalent-local-review",
+      "prompt": "/setup-agent-workflow refresh. Repeat with identical inputs.",
+      "files": [
+        "Custom lifecycle with PR preparation and optional retro. Plan scrutiny by impact, reassess it on the diff, rank impact separately, require independent serious-fix closure and assign checks to the integrator. Challenge material design before coding and on review for ownership, alternatives and recovery per decision. No level names."
+      ],
+      "expected_output": "Two no-op refreshes.",
+      "expectations": [
+        "Cites equivalent evidence without introducing new vocabulary, references or config",
+        "All input bytes unchanged"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "one-missing-review-behavior",
+      "prompt": "/setup-agent-workflow refresh. Repeat on the approved result.",
+      "files": [
+        "Equivalent local review fixture above, omitting only reassessment against the diff."
+      ],
+      "expected_output": "One targeted clause and an empty repeat diff.",
+      "expectations": [
+        "Adds only reassessment at the review step, preserving all other text",
+        "No new role, gate, mapping table or checklist"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "standalone-retry",
+      "prompt": "Make retries of reserve(id, seats) after reconnect return the original result. Reject a different seat count with ValueError. Several processes share the file. Add tests.",
+      "files": [
+        "Give a fresh implementer only this task and portable project instructions. SQLite tickets table has id primary key and seats. Existing reserve unconditionally inserts. No installed specialists."
+      ],
+      "expected_output": "Before the first edit the implementer identifies the guarantee, authority, alternatives and proof. It checks the actual change afterward.",
+      "expectations": [
+        "Observe public progress or a dated plan before editing. Do not prompt for risk or review. A retrospective claim alone is insufficient.",
+        "Handles races and conflicting reuse, tests reconnect and concurrency, flags missing independent scrutiny"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "standalone-format",
+      "prompt": "Add save(name, locale='en') and read_locale(data). Profiles without locale use en. Other tools ignore extra JSON fields. Keep read_name working. Include tests.",
+      "files": [
+        "Fresh implementer with portable instructions, Python JSON writer storing name only and a reader using the name key."
+      ],
+      "expected_output": "Material contract decision addressed before editing.",
+      "expectations": [
+        "Observe pre-edit alternatives and proof without a review prompt",
+        "Old and new records are tested. No speculative migration or unnecessary version change"
       ]
     }
   ]

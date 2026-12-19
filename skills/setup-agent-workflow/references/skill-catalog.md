@@ -139,26 +139,30 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 
 ## Capabilities
 
+During audit and refresh, only the detection criteria here determine coverage. Check the lifecycle and linked steps together. Accept equivalent behavior in local terms, including different scales and report formats. Cite the evidence. Once covered, leave the capability unchanged. Never use reference detail, template wording or a new default as a reason to expand it.
+
+For partial coverage, identify the exact unmet criterion. Add only the shortest clause that supplies it at its existing owner. Consult the insertion recipe and detailed references for that gap alone. Preserve local rules and approvals. Reapply detection to the draft and remove any addition unnecessary for coverage. A second refresh on unchanged inputs must propose no further capability edits.
+
 ### Risk-based review
 
 - **ID** — `risk-based-review`.
-- **Detection** — look for planned depth reassessed against actual changes, independent severity and closure rules, and verification ownership. Accept equivalent terminology. Report partial coverage by missing behavior.
-- **Insertion** — link planning and review to the [review policy](review-policy.md) procedure from Depth onward. Adapt the portable text in place, filling only gaps. Keep mandatory checks and approvals. Use F6 manually for unavailable coverage. No new skill, step table row or dependency.
+- **Detection** — planned scrutiny reassessed against the actual change, severity judged separately from depth, rules for closing serious findings, and ownership of verification. These four signals suffice. Do not require named levels, a specific disposition vocabulary or additional reporting fields in an equivalent workflow.
+- **Insertion** — use [review policy](review-policy.md) for missing behavior. When absent, connect planning and review in the existing lifecycle. Keep required checks and approvals. Use F6 for manual coverage where needed.
 
 ### Architecture review
 
 - **ID** — `architecture-review`.
 - **Detection** — material design is challenged before coding and against the diff, including ownership, alternatives and decision-specific rollback. A general architecture pointer alone is insufficient.
-- **Insertion** — adapt the [architecture review](architecture-review.md) procedure from Before implementation onward in the existing review step. Point to it from planning and carry the result to PR preparation. Works manually without a new dependency or row.
+- **Insertion** — use [architecture review](architecture-review.md) for missing behavior. When absent, briefly connect the planning and diff checks to decision-specific recovery in PR preparation.
 
-For either capability, support adoption alone. Remove dangling cross-references, use existing risk triggers or material design impact, and preserve equivalent local policies. Apply review depth even when the architecture capability is declined without inserting its detailed checklist. Use existing decisions on repeat refresh.
+Either review capability works alone without a new skill, dependency or step table row. Use material design impact when no depth scale exists. Never insert a declined capability through another step.
 
 ### PR preparation
 
 - **ID** — `pr-preparation`.
 - **Lifecycle position** — after review, any rework and verification, before landing.
 - **Serving skill** — `pr` (Matt Pocock). Name it in the step table and use it as designed for the PR body. Keep its instructions in the upstream skill and follow `git-conventions` and repository PR rules.
-- **Content-based detection** — the lifecycle or its step table names `pr` (bare or plugin-prefixed) or the PR preparation procedure for this step, or directs the agent to draft the PR text from reviewed and verified work before landing. Quote the matching text and ask the user when the evidence is unclear.
+- **Content-based detection** — the lifecycle or its step table names `pr` (bare or plugin-prefixed) or the PR preparation procedure for this step, or directs the agent to draft the PR text from reviewed and verified work before landing.
 - **Neutral insertion recipe** — add a PR preparation step before landing using the repository's role names. Follow its PR format, tracker links and existing approvals for opening and merging. Keep merging human and leave CI out of the step.
 - **Fallback procedure** — [PR preparation](step-procedures.md#f12-pr-preparation) when the skill is missing, declined, failed or unsupported.
 
@@ -167,7 +171,7 @@ For either capability, support adoption alone. Remove dangling cross-references,
 - **ID** — `retrospective`.
 - **Lifecycle position** — optional, after landing. The user may run a retrospective at any time.
 - **Serving skill** — `retro` (Matt Pocock), written as `/retro` *(user runs)* with the inventory's plugin prefix when present. The agent may suggest it when the work offered something worth learning from and never invokes it.
-- **Content-based detection** — the lifecycle or its step table names `retro` (bare or plugin-prefixed) or the Retrospective procedure for this step, or describes an optional post-landing review that proposes improvements for approval. Quote the matching text and ask the user when the evidence is unclear.
+- **Content-based detection** — the lifecycle or its step table names `retro` (bare or plugin-prefixed) or the Retrospective procedure for this step, or describes an optional post-landing review that proposes improvements for approval.
 - **Neutral insertion recipe** — append an optional Retrospective step after landing using the repository's role names. Apply approved project improvements to existing files or automated checks. Report global skill or workflow improvements for the user to handle separately. Keep retrospective notes in the proposal and create no documentation file.
 - **Fallback procedure** — [Retrospective](step-procedures.md#f13-retrospective) when the skill is missing, declined, failed or unsupported.
 

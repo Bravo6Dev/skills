@@ -57,7 +57,7 @@ Don't restate or override those docs here; approved changes go into them.
 
 ### Reviewing a pull request
 
-Follow `<workflow doc>` §<review section> for planning risk, review depth, verification and closure.
+Before coding, use `<workflow doc>` §<review section> to assess risk and challenge material design choices. Return there for diff review, verification and closure.
 
 ### PR review skills
 
