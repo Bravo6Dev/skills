@@ -242,13 +242,14 @@ User: "audit the wallet transactions feature"
 **Covers:**
 - A read-only, offline inventory (`scripts/inventory.mjs`), covered by automated tests:
   - git, stack and architecture markers, CI, existing instruction files (including committed ones deleted from the working tree);
-  - skills per agent, user-only skills and Claude Code plugins;
+  - skills per agent, user-only skills, Claude Code plugins and diagnostics for ambiguous identities or divergent entry files;
   - CLI versions;
   - delegation readiness;
   - the status of every catalog dependency.
 - New projects: a short interview and, with approval, skeletons for the business reference, architecture doc and first ADR.
 - Existing projects: conventions, gates, branch model and commit style taken from the code and git history. Instruction files are updated in place, never overwritten.
 - Capability-based refresh proposes missing workflow steps in the existing lifecycle and reports conflicts with customizations. With your approval, it adopts workflow improvements in place, keeps customizations by default, and preserves delegation. Audit reports missing capabilities, conflicts and drift without making changes.
+- [Risk-based review](skills/setup-agent-workflow/references/review-policy.md) scales review from routine to critical, reassesses the diff and separates finding severity from review depth. [Architecture review](skills/setup-agent-workflow/references/architecture-review.md) challenges material decisions before coding and after implementation. Both work without extra plugins. Use audit to inspect existing coverage and refresh to propose missing steps.
 - Stack references for .NET and React, plus a generic one for other stacks.
 
 #### Recommended toolchain

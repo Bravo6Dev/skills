@@ -148,6 +148,7 @@ const gitPath = which("git");
 const tree = walk(cwd);
 const stacks = detectStacks(tree);
 const gitReport = gitInfo();
+const skillDiagnostics = [];
 const skills = findSkills();
 const claudePlugins = findClaudePlugins();
 const dotnetProject = describeDotnet(tree);
@@ -172,6 +173,7 @@ const report = {
   docs: findDocs(),
   workflowConfig,
   skills,
+  skillDiagnostics,
   claudePlugins,
   tools,
   delegation: delegationSummary(skills),
@@ -784,8 +786,7 @@ function readWorkflowConfig() {
     : { path: WORKFLOW_CONFIG, exists: true, valid: true, config };
 }
 
-function frontmatter(file) {
-  const text = readText(file) ?? "";
+function frontmatter(text) {
   const match = text.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/);
   const block = match?.[1] ?? "";
 
@@ -811,6 +812,8 @@ function findSkills() {
         found[name].agents.push(agent);
     }
   };
+  const lock = readJson(path.join(home, ".agents", ".skill-lock.json"))?.skills;
+  const entries = new Map();
   const scanDir = (dir, scope, agents, prefix = "") => {
     if (!isDir(dir))
       return;
@@ -821,8 +824,29 @@ function findSkills() {
       if (!exists(skillFile))
         continue;
 
-      const meta = frontmatter(skillFile);
-      add(`${prefix}${meta.name ?? entry}`, meta.userOnly, scope, agents);
+      const text = readText(skillFile);
+      if (text === null) {
+        warnings.push(`could not read ${skillFile}`);
+        continue;
+      }
+
+      const meta = frontmatter(text);
+      const name = prefix + (meta.name ?? entry);
+      const provider = { scope, entry, name, userOnly: meta.userOnly };
+      if (scope === "user:.agents" && /^[\w.-]+\/[\w.-]+$/.test(lock?.[entry]?.source))
+        provider.lockSource = lock[entry].source;
+
+      if (meta.name && meta.name !== entry)
+        skillDiagnostics.push({ kind: "name-mismatch", ...provider });
+
+      const key = name.toLowerCase();
+      const variants = entries.get(key) ?? [];
+      variants.push({ provider, agents, text: text.replace(/^\uFEFF/, "").replaceAll("\r\n", "\n") });
+      entries.set(key, variants);
+
+      // A synchronized package may be visible in only one session or host.
+      if (scope.startsWith("synced:"))
+        skillDiagnostics.push({ kind: "unconfirmed", ...provider });
     }
   };
 
@@ -836,6 +860,30 @@ function findSkills() {
       continue;
 
     scanDir(path.join(plugin.installPath, "skills"), `plugin:${plugin.plugin}`, ["claude-code"], `${plugin.plugin}:`);
+  }
+
+  const synced = path.join(home, ".agents", "skills", "synced");
+  if (isDir(synced)) {
+    for (const bundle of listDir(synced))
+      scanDir(path.join(synced, bundle), `synced:${bundle}`, []);
+  }
+
+  for (const variants of entries.values()) {
+    const names = new Set(variants.filter((v) => v.agents.length).map((v) => v.provider.name));
+    const same = variants.every((v) => v.text === variants[0].text);
+    if (variants.length > 1 && !same)
+      skillDiagnostics.push({ kind: "divergent", providers: variants.map((v) => v.provider) });
+
+    // Case collisions also break consumers with case-insensitive JSON keys.
+    if (names.size > 1)
+      continue;
+
+    for (const { provider, agents, text } of variants) {
+      const visible = agents.filter((agent) =>
+        !variants.some((other) => other.agents.includes(agent) && other.text !== text));
+      if (visible.length)
+        add(provider.name, provider.userOnly, provider.scope, visible);
+    }
   }
 
   const sorted = Object.create(null);
@@ -1009,10 +1057,10 @@ function delegationSummary(skillMap) {
   };
 }
 
-function skillAgents(name) {
+function skillAgents(name, plugin) {
   const direct = skills[name]?.agents ?? [];
   const viaPlugin = Object.entries(skills)
-    .filter(([key]) => key.endsWith(`:${name}`))
+    .filter(([key]) => plugin ? key === `${plugin}:${name}` : key.endsWith(`:${name}`))
     .flatMap(([, value]) => value.agents);
 
   return [...new Set([...direct, ...viaPlugin])];
@@ -1026,8 +1074,8 @@ function previousDecision(id) {
   return workflowConfig.config?.dependencies?.[id] ?? null;
 }
 
-function skillComponent(name, relevant, reason, flags = {}) {
-  return { name, kind: "skill", relevant, reason, ...flags, installedFor: skillAgents(name) };
+function skillComponent(name, relevant, reason, flags = {}, plugin) {
+  return { name, kind: "skill", relevant, reason, ...flags, installedFor: skillAgents(name, plugin) };
 }
 
 function describeDependencies() {
@@ -1054,7 +1102,7 @@ function describeDependencies() {
       supportedAgents: ["claude-code", "codex", "github-copilot", "gemini-cli", "any skills CLI agent"],
       trackerConfigured: exists(path.join(cwd, "docs", "agents", "issue-tracker.md")),
       components: ["setup-matt-pocock-skills", "grill-with-docs", "grilling", "domain-modeling", "to-spec", "to-tickets", "triage", "implement", "implement-spec", "tdd", "code-review", "pr", "retro", "writing-for-agents", "wayfinder"]
-        .map((name) => skillComponent(name, true, "")),
+        .map((name) => skillComponent(name, true, "", {}, "mattpocock-skills")),
     },
     {
       id: "guard-skills",
