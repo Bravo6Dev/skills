@@ -57,15 +57,15 @@ Don't restate or override those docs here; approved changes go into them.
 
 ### Reviewing a pull request
 
-Review the actual changes against the spec and architecture, covering correctness, security (<authorization and ownership, where the project has callers or data to protect>), maintainability, tests and meaningful duplication without overengineering. Verify findings against code and run the gates. See `<workflow doc>` §<review section>.
+Follow `<workflow doc>` §<review section> for planning risk, review depth, verification and closure.
 
 ### PR review skills
 
-When reviewing a PR, follow `<workflow doc>` §<review section> and run, when installed:
+Use the applicable providers below when installed, following the review procedure.
 
 - `<skill>` — <the part of the change it covers>.
 
-<List the installed review skills; each agent runs the ones it has. Include Claude Code built-ins such as `/security-review` only when Claude Code is in use. With no review skill available, drop "and run, when installed:" and the list.>
+<Name one primary provider per concern. Qualify plugin names. Include Claude-only built-ins only for Claude Code. Omit this block when none apply.>
 
 ### Issue tracker
 

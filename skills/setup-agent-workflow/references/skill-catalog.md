@@ -139,6 +139,20 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 
 ## Capabilities
 
+### Risk-based review
+
+- **ID** — `risk-based-review`.
+- **Detection** — look for planned depth reassessed against actual changes, independent severity and closure rules, and verification ownership. Accept equivalent terminology. Report partial coverage by missing behavior.
+- **Insertion** — link planning and review to the [review policy](review-policy.md) procedure from Depth onward. Adapt the portable text in place, filling only gaps. Keep mandatory checks and approvals. Use F6 manually for unavailable coverage. No new skill, step table row or dependency.
+
+### Architecture review
+
+- **ID** — `architecture-review`.
+- **Detection** — material design is challenged before coding and against the diff, including ownership, alternatives and decision-specific rollback. A general architecture pointer alone is insufficient.
+- **Insertion** — adapt the [architecture review](architecture-review.md) procedure from Before implementation onward in the existing review step. Point to it from planning and carry the result to PR preparation. Works manually without a new dependency or row.
+
+For either capability, support adoption alone. Remove dangling cross-references, use existing risk triggers or material design impact, and preserve equivalent local policies. Apply review depth even when the architecture capability is declined without inserting its detailed checklist. Use existing decisions on repeat refresh.
+
 ### PR preparation
 
 - **ID** — `pr-preparation`.
@@ -195,7 +209,7 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 - Triage: add a Triage row only when `triage` is available **and** `docs/agents/triage-labels.md` exists or is being written.
 - .NET, existing code: a `Features/` folder alone doesn't decide, because both layouts have one. Look at where the endpoint lives and which libraries the projects reference. `vertical-slice-feature` when one API project holds endpoint, request and handler together under `Features/<Area>/<UseCase>/` (typically FastEndpoints); `add-feature` when handlers sit in a separate Application project (`Application/Features/<Feature>/<UseCase>/`, MediatR + ErrorOr) and Carter modules in the Web API project expose them; neither for another pattern (use F5 plus the conventions the code shows).
 - .NET, new project with a vertical-slice stack the user chose: `vertical-slice-architecture` for the foundation ticket, then `vertical-slice-feature`.
-- Review: list every available review skill under **PR review skills**, each with the part of the change it covers.
+- Review: list one primary provider per concern under **PR review skills**. Prefer Matt's two axes for standards and spec, relevant guards for their specialist checks and the host security review where available. Identify plugins by qualified name. Preserve required providers. Do not stack overlapping plugins by default.
 - PR preparation: keep the row even when the skill is unavailable. Use the PR preparation procedure when `pr` is missing, declined, failed or unsupported for an agent in use. Include it in the workflow doc when any agent in use needs it, even if a Claude-only row names the skill.
 - Retrospective: keep the optional row and point it at the Retrospective procedure when `retro` is unavailable to the agents the table addresses. Include the procedure in the workflow doc when any agent in use needs it, even if a Claude-only row names the skill.
 - Edit agent instructions: add the row for later edits to `AGENTS.md`, `CLAUDE.md` or skills only when `writing-for-agents` is available to the agents the table addresses.
@@ -203,7 +217,7 @@ The skills CLI requires **Node.js 22.20 or later** (its README). It also writes 
 ## Where a skill may be named
 
 - **`AGENTS.md`** is read by every agent the team uses, and not every agent has every skill. Name skills there in two ways only:
-  - in a list introduced with "run, when installed:" (the **PR review skills** block), which may include Claude Code built-ins such as `/security-review`, because each agent runs only the ones it has;
+  - in a list marked conditional on applicability and installation (the **PR review skills** block), which may include Claude Code built-ins such as `/security-review`, because each agent uses only providers available to it;
   - as the skill for a step, only when `skills[name].agents` covers every agent the team uses, or the user confirms the others have it.
   Plugin skills (`<plugin>:<skill>`) go in `AGENTS.md` in one case only: there is no separate `CLAUDE.md` (Claude Code isn't among the agents in use, or `CLAUDE.md` is a link to `AGENTS.md` that the user kept as one shared file), so the step table lives in `AGENTS.md` **Skills by step**, and the user confirmed that every agent in use has the plugin (the inventory can't see Codex or Copilot plugins; it marks that with `notCheckedFor` on the .NET plugin components only).
 - **`CLAUDE.md`** may name any skill available to `claude-code`, plus Claude Code built-ins.

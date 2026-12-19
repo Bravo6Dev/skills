@@ -41,14 +41,15 @@ This document controls **how agents work**; `<business reference>` controls **wh
 1. Read `AGENTS.md`, the business reference, this file, the architecture doc and the ADRs touching the area.
 2. Separate **Agreed**, **Open** and **Deferred** requirements for the request. Never implement an Open or Deferred item by assumption.
 3. **Ambiguous request:** clarify it against the docs, updating the glossary and proposing ADRs as decisions settle. <When no clarify skill is installed: "See §8.<n> Clarify.">
-4. **Agreed request:** write the spec (outcome, scope, out of scope, decision IDs, acceptance cases, test seams, data/migration impact). Review it with the user. <§8.<n> when no spec skill is installed.>
-5. **Multi-slice work:** split the approved spec into tickets with explicit blockers; a docs/ADR ticket comes first when the change records decisions; then one ticket per vertical slice, each with its own tests. <§8.<n> when no ticket skill is installed.>
-6. **Explicit user approval is required before creating any issue or ticket**, not only before coding.
+4. Estimate review depth (§4) for the proposed change. Apply §4 architecture review to material choices before spec approval or standalone implementation.
+5. **Agreed request:** write the spec (outcome, scope, out of scope, decision IDs, acceptance cases, test seams, data/migration impact). Review it with the user. <§8.<n> when no spec skill is installed.>
+6. **Multi-slice work:** split the approved spec into tickets with explicit blockers; a docs/ADR ticket comes first when the change records decisions; then one ticket per vertical slice, each with its own tests. <§8.<n> when no ticket skill is installed.>
+7. **Explicit user approval is required before creating any issue or ticket**, not only before coding.
 
 ### C. Implement and verify
 
 - Implement one ticket at a time, test-first at the agreed seams, following the architecture doc. <§8.<n> when no implement skill is installed.>
-- **Gates** before review. <When `README.md` holds the commands: "the format, build and test commands in `README.md` (format: <verified YYYY-MM-DD / not run>; build: <…>; test: <…>)." Otherwise this table:>
+- **Gates** before review, coordinated under §4. <When `README.md` holds the commands: "the format, build and test commands in `README.md` (format: <verified YYYY-MM-DD / not run>; build: <…>; test: <…>)." Otherwise this table:>
 
   | Gate | Command | Needs | Status |
   |---|---|---|---|
@@ -67,7 +68,7 @@ Delegation is defined per agent: <when Claude Code is in use: "Claude Code's pro
 
 ### E. Review and land
 
-Review each change as §4 describes. After review, any rework and verification, prepare the pull request text in the repository's PR format with its tracker links. <For agents without a PR preparation skill: "See §8.<n> PR preparation."> Land it as §3 describes: commit, push, open or update the pull request and merge only with explicit approval, then report what landed and what is still open.
+Review each change as §4 describes. After review, any rework and verification, use §4's reversibility assessment and verification evidence to prepare the pull request text in the repository's PR format with its tracker links. <For agents without a PR preparation skill: "See §8.<n> PR preparation."> Land it as §3 describes: commit, push, open or update the pull request and merge only with explicit approval, then report what landed and what is still open.
 
 ### F. Retrospective (optional)
 
@@ -91,12 +92,11 @@ One feature, fix or refactor gets **one parent issue, one branch and one pull re
 
 ## 4. Reviewing a pull request
 
-1. **Scope.** Read the PR, its diff and the issues it names: they are the spec. Review the head branch in a separate worktree, leaving the user's checkout alone.
-2. **Gates.** Run the gates (<`README.md` | the gate table in §2 C>) in that worktree; report each result.
-3. **Coverage.** Correctness against the spec, security (<authorization **and ownership**,> validation, secrets, sensitive-data logging), maintainability and tests. <When no review skill is installed: "Use the checklist in §8.<n> Review."; otherwise "The review skills to run are listed under **PR review skills** in `AGENTS.md`.">
-4. **Duplication.** Prefer an existing helper. Propose a shared abstraction only when the same logic with the same reason to change exists in at least two places and call sites get simpler.
-5. **Verify** each finding against the code; drop what doesn't hold.
-6. **Report:** gate results, then findings as must fix / should fix / consider with `file:line`, the check that raised it and the concrete fix.
+Read the change and its originating requirements. For a PR inspect the head in a separate worktree without disturbing the user's checkout. Run required §2 C gates there under the verification procedure. Check correctness, security (access, ownership, validation, secrets and logging), maintainability and tests. <Point to the PR review skills in AGENTS.md where present and the manual Review procedure for uncovered areas.>
+
+<Insert the portable procedure from [review policy](review-policy.md) starting at Depth and [architecture review](architecture-review.md) starting at Before implementation, under a conditional Architecture review heading. Nest headings under §4. Adapt internal links to the final layout. Omit setup directions and skill-local paths. Keep one copy of each adopted procedure.>
+
+Report §2 C gate results, then verified findings by source with severity, file and line, evidence, impact, proposed fix and closure status. Keep standards and spec separate.
 
 Don't post comments, approve, push or merge without explicit approval.
 

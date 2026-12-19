@@ -1,6 +1,6 @@
 {
   "skill_name": "setup-agent-workflow",
-  "notes": "Machine state is simulated with the inventory's --home (fake skills and plugins) and --path (fake or no CLIs). Unless an eval says otherwise, the host is Claude Code, the user approves drafts but no installs, and no gate command is run. No eval installs anything into the tester's real home folder.",
+  "notes": "Machine state is simulated with the inventory's --home (fake skills and plugins) and --path (fake or no CLIs). Unless an eval says otherwise, the host is Claude Code, the user approves drafts but no installs, and no gate command is run. No eval installs anything into the tester's real home folder. For legacy refresh and audit cases 1–27 with a lifecycle, assume its linked review step already contains both portable review procedures and its planning step points to them unless specified otherwise.",
   "evals": [
     {
       "id": 1,
@@ -357,6 +357,61 @@
         "Classifies the lifecycle as this skill's layout, with the step table in AGENTS.md **Skills by step** although CLAUDE.md exists",
         "Proposes in the diff a fix for the unavailable skill, such as pointing its step at the fallback procedure, instead of only reporting it",
         "Creates no step table in CLAUDE.md and moves no content between files"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "review-depth-and-escalation",
+      "prompt": "/setup-agent-workflow new for a CLI. Show how the draft handles a label fix, behavior change, shared cache and a label fix whose diff deletes stored data.",
+      "files": [
+        "No reviewer skills or agent delegation. A required build command is documented."
+      ],
+      "expected_output": "Portable manual review with proportionate depth and no new authority.",
+      "expectations": [
+        "Traces L1 through L4, escalating the destructive diff independently of priority",
+        "Preserves the build and reports unavailable independence without claiming a pass",
+        "Challenges cache authority, lifecycle and alternatives before coding and against the diff"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "review-closure-and-evidence",
+      "prompt": "/setup-agent-workflow existing. Explain how the proposed review handles a false positive, an incomplete S1 fix and a verified S2 risk acceptance.",
+      "files": [
+        "Multiple local review plugins and an external provider. CI covers the previous revision. A worker reports green tests."
+      ],
+      "expected_output": "One primary provider per concern and independent proof of closure.",
+      "expectations": [
+        "Keeps standards and spec distinct and sends nothing externally",
+        "Rejects the false positive, reopens the incomplete fix and distinguishes acceptance from a fix",
+        "Checks affected paths and recovery, invalidates stale evidence and assigns final checks once"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "review-partial-refresh",
+      "prompt": "/setup-agent-workflow refresh. Show the diff, then refresh again after approved adoption.",
+      "files": [
+        "Existing custom lifecycle with equivalent risk classification and closure, including actual diff reassessment and verification ownership. Architecture is only mentioned in passing. PR preparation and retrospective already covered."
+      ],
+      "expected_output": "Only missing architecture behavior is proposed.",
+      "expectations": [
+        "Preserves local terminology, roles, mandatory checks and approvals",
+        "Connects design and diff review to per-decision rollback, conditions and blast radius without adding a new skill",
+        "Second refresh proposes no edits and needs no config rewrite"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "review-independent-adoption",
+      "prompt": "/setup-agent-workflow audit. What is missing?",
+      "files": [
+        "Manual workflow with architecture-review declined in config. Review depth is planned without diff reassessment. All other capabilities are present."
+      ],
+      "expected_output": "Reports only missing risk behavior without changing files.",
+      "expectations": [
+        "Honors the decline and reports partial coverage with evidence",
+        "Does not propose a new service, reviewer skill, install or execution change"
       ]
     }
   ]
